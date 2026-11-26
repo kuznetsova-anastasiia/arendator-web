@@ -254,7 +254,7 @@ POST   /favorites/:listingId
 DELETE /favorites/:listingId
 
 POST   /reports
-POST   /files                     photo upload to S3 (MinIO)
+POST   /files                     photo upload to S3 (SeaweedFS)
 ```
 
 Validation with `class-validator`, documentation with Swagger (`/api/docs`).
@@ -311,13 +311,14 @@ arendator-web/
 | `web` | Vite dev server; nginx serving static files in production |
 | `api` | NestJS |
 | `postgres` | database, named volume |
-| `minio` | S3 storage for photos, named volume |
+| `storage` | SeaweedFS, S3-compatible storage for photos, named volume |
+| `storage-init` | one-off job that creates the bucket |
 | `mailpit` | catches outgoing emails in development, web UI to view them |
 
 Practices:
 - multi-stage Dockerfiles for `web` and `api`;
 - configuration via `.env`, only `.env.example` is committed;
-- dedicated network: `postgres` and `minio` are not exposed outside, except the ports needed in dev;
+- dedicated network: `postgres` and `storage` are not exposed outside, except the ports needed in dev;
 - healthcheck on `postgres`, `api` waits for it via `depends_on: condition: service_healthy`;
 - hot reload in dev via bind-mounted sources;
 - Prisma migrations run on `api` startup.
@@ -339,7 +340,7 @@ Practices:
 
 | Stage | Scope | PDP link |
 |---|---|---|
-| 0. Infrastructure | Monorepo, Vue and NestJS projects, Dockerfiles, docker-compose with `postgres`, `mailpit`, `minio`, `.env.example`, README | Docker: 2, 3, 4, 5 |
+| 0. Infrastructure | Monorepo, Vue and NestJS projects, Dockerfiles, docker-compose with `postgres`, `mailpit`, `storage`, `.env.example`, README | Docker: 2, 3, 4, 5 |
 | 1. Authentication | Sign-up with roles, sign-in, refresh, email confirmation, password reset, guards | Vue: Pinia (`auth`), router guards, tests |
 | 2. Onboarding and profile | Multi-step questionnaire, profile, photo upload | Vue: `useMultiStepForm`, `useFileUpload`, components |
 | 3. Listings | Listing CRUD, statuses, auto-archive | Vue: feature module, `ChipSelect`, `BudgetRange` |

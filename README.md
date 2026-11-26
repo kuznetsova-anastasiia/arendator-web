@@ -1,0 +1,132 @@
+# Arendator
+
+A rental marketplace with reverse listings: tenants describe the apartment they are looking for, and realtors and owners respond with offers.
+
+The product scope is described in [docs/mvp.md](docs/mvp.md).
+
+## Stack
+
+| Part | Technologies |
+|---|---|
+| Frontend (`apps/web`) | Vue 3, TypeScript, Vite, Vue Router, Pinia, Vitest |
+| Backend (`apps/api`) | NestJS, TypeScript, Prisma, PostgreSQL, Swagger, Zod, Vitest |
+| Infrastructure | Docker, Docker Compose, PostgreSQL, SeaweedFS (S3), Mailpit, nginx |
+
+## Quick start
+
+Requirements: Docker Desktop (or Docker Engine with the Compose plugin).
+
+```bash
+docker compose up --build
+```
+
+The first start takes a few minutes while images are built. After that:
+
+| Service | URL |
+|---|---|
+| Web app | http://localhost:5173 |
+| API | http://localhost:3000/api |
+| API health check | http://localhost:3000/api/health |
+| Swagger docs | http://localhost:3000/api/docs |
+| Mailpit (caught emails) | http://localhost:8025 |
+| S3 storage | http://localhost:8333 |
+| PostgreSQL | localhost:5432 |
+
+The project works without a `.env` file because every variable has a default. To override ports or credentials, copy the example file and edit it:
+
+```bash
+cp .env.example .env
+```
+
+## Services
+
+```
+                 frontend network            backend network
+ browser ──► web (Vite) ──/api──► api (NestJS) ──► postgres
+                                        │ ────────► storage (SeaweedFS) ◄── storage-init
+                                        └─────────► mailpit
+```
+
+| Service | Image | Purpose |
+|---|---|---|
+| `web` | built from `apps/web` | Vite dev server with hot reload. Proxies `/api` requests to `api` |
+| `api` | built from `apps/api` | NestJS API. Applies Prisma migrations on startup |
+| `postgres` | `postgres:18-alpine` | Main database |
+| `storage` | `chrislusf/seaweedfs` | S3-compatible storage for apartment photos and avatars |
+| `storage-init` | `chrislusf/seaweedfs` | One-off job that creates the bucket if it does not exist, then exits |
+| `mailpit` | `axllent/mailpit` | Catches all outgoing emails in development and shows them in a web UI |
+
+## Common commands
+
+| Task | Command |
+|---|---|
+| Start everything | `docker compose up --build` |
+| Start in the background | `docker compose up -d --build` |
+| Start and wait until all services are healthy | `docker compose up -d --build --wait` |
+| Show service status | `docker compose ps` |
+| Follow API logs | `docker compose logs -f api` |
+| Open a shell in the API container | `docker compose exec api sh` |
+| Create a Prisma migration | `docker compose exec api npx prisma migrate dev --name <name>` |
+| Run API tests | `docker compose exec api npm test` |
+| Run web tests | `docker compose exec web npx vitest run` |
+| Stop everything | `docker compose down` |
+| Stop and delete all data | `docker compose down -v` |
+| Reinstall dependencies after `package.json` changes | `docker compose up -d --build -V` |
+
+## Environment variables
+
+Root `.env` (read by Docker Compose):
+
+| Variable | Default | Description |
+|---|---|---|
+| `WEB_PORT` | `5173` | Host port of the web app |
+| `API_PORT` | `3000` | Host port of the API |
+| `POSTGRES_USER` | `arendator` | Database user |
+| `POSTGRES_PASSWORD` | `arendator` | Database password |
+| `POSTGRES_DB` | `arendator` | Database name |
+| `POSTGRES_PORT` | `5432` | Host port of PostgreSQL |
+| `S3_BUCKET` | `arendator` | Bucket for uploaded files |
+| `S3_ACCESS_KEY` | `arendator` | S3 access key |
+| `S3_SECRET_KEY` | `arendator-secret` | S3 secret key |
+| `S3_PORT` | `8333` | Host port of the S3 API |
+| `MAILPIT_UI_PORT` | `8025` | Host port of the Mailpit UI |
+
+The API builds its own variables (`DATABASE_URL`, `SMTP_HOST`, `S3_ENDPOINT` and others) from these values in `docker-compose.yml`. All API variables are validated with Zod on startup (`apps/api/src/config/env.ts`), so a missing or invalid value stops the API with a clear error instead of failing later at runtime.
+
+## Docker setup decisions
+
+**Separate dependencies per app.** `apps/web` and `apps/api` each have their own `package.json` and lock file instead of a shared npm workspace. Each image is built only from its own folder, so the web image never installs backend packages and the reverse.
+
+**Multi-stage Dockerfiles.** Each Dockerfile has several stages:
+
+| Stage | Used for | What it does |
+|---|---|---|
+| `deps` | shared | Installs dependencies from the lock file with `npm ci` |
+| `dev` | `docker-compose.yml` | Runs the dev server with hot reload |
+| `build` | production | Compiles the app |
+| `prod` | production | Minimal runtime image with only the compiled code |
+
+Dependency files are copied before the source code, so Docker reuses the cached `npm ci` layer until `package.json` or `package-lock.json` changes.
+
+**Production images.** The web production image is nginx serving static files (about 90 MB instead of about 700 MB for the dev image). The API production image contains only runtime dependencies and the compiled code, and runs as the non-root `node` user.
+
+**Hot reload.** In development the source folders are bind-mounted into the containers, so code changes on the host apply immediately. `node_modules` is kept in an anonymous volume so that packages installed for Linux inside the container are not overwritten by the host folder.
+
+**Startup order.** `depends_on` with conditions makes services start in the right order: `api` waits until `postgres` is healthy, the bucket is created and `mailpit` is running; `web` waits until `api` is healthy. Health checks use `127.0.0.1` because `localhost` resolves to IPv6 inside Alpine images.
+
+**Networks.** `web` is only in the `frontend` network and cannot reach the database directly. `postgres`, `storage` and `mailpit` are only in the `backend` network. Their host ports are bound to `127.0.0.1`, so they are reachable from this machine but not from the local network.
+
+**Volumes.** Database and file storage data are kept in named volumes (`postgres_data`, `storage_data`) and survive `docker compose down`. `docker compose down -v` removes them.
+
+**Configuration.** Secrets are never committed: `.env` is ignored by git and only `.env.example` is tracked. Every variable has a default in `docker-compose.yml`, so the project starts with a single command.
+
+**Object storage.** SeaweedFS is used for S3-compatible storage because MinIO no longer publishes free Docker images. Anonymous access is disabled, and credentials are passed through environment variables.
+
+## Running without Docker
+
+Requires Node.js 24 (see `.nvmrc`) and running PostgreSQL, S3 and SMTP services.
+
+```bash
+cd apps/api && npm install && npm run start:dev
+cd apps/web && npm install && npm run dev
+```
