@@ -87,16 +87,11 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionView> {
-    try {
-      const session = await this.auth.refresh(
-        this.readRefreshCookie(request),
-        request.headers['user-agent'],
-      );
-      return this.respondWithSession(response, session);
-    } catch (error) {
-      this.clearRefreshCookie(response);
-      throw error;
-    }
+    const session = await this.auth.refresh(
+      this.readRefreshCookie(request),
+      request.headers['user-agent'],
+    );
+    return this.respondWithSession(response, session);
   }
 
   @Post('logout')
