@@ -1,7 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Locale, Role } from '../generated/prisma/enums.js';
 import type { User } from '../generated/prisma/client.js';
+
+export function toAvatarUrl(avatarKey: string | null): string | null {
+  return avatarKey ? `/api/files/${avatarKey}` : null;
+}
 
 export class UserView {
   @ApiProperty({ format: 'uuid' })
@@ -22,6 +26,9 @@ export class UserView {
   @ApiProperty()
   onboardingCompleted: boolean;
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  avatarUrl: string | null;
+
   @ApiProperty()
   createdAt: Date;
 }
@@ -34,6 +41,7 @@ export function toUserView(user: User): UserView {
     locale: user.locale,
     emailVerified: user.emailVerifiedAt !== null,
     onboardingCompleted: user.onboardingCompleted,
+    avatarUrl: toAvatarUrl(user.avatarKey),
     createdAt: user.createdAt,
   };
 }
