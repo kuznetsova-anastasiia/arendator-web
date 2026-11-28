@@ -3,17 +3,24 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { homeFor } from '@/router/access'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 
 const { t } = useI18n()
 const auth = useAuthStore()
+const profile = useProfileStore()
 const router = useRouter()
 
 async function logout(): Promise<void> {
-  await auth.logout()
-  await router.push({ name: 'home' })
+  try {
+    await auth.logout()
+  } finally {
+    profile.reset()
+    await router.push({ name: 'home' })
+  }
 }
 </script>
 
@@ -38,9 +45,15 @@ async function logout(): Promise<void> {
       <nav class="header__actions">
         <LanguageSwitcher />
         <template v-if="auth.user">
-          <RouterLink class="header__cabinet" :to="homeFor(auth.user.role)">
-            <span class="header__role">{{ t(`roles.${auth.user.role}`) }}</span>
-            <span class="header__email">{{ auth.user.email }}</span>
+          <RouterLink class="header__link" :to="homeFor(auth.user.role)">
+            {{ t('nav.cabinet') }}
+          </RouterLink>
+          <RouterLink class="header__cabinet" :to="{ name: 'profile' }" :title="t('nav.profile')">
+            <UserAvatar :src="auth.user.avatarUrl" :size="36" />
+            <span class="header__who">
+              <span class="header__role">{{ t(`roles.${auth.user.role}`) }}</span>
+              <span class="header__email">{{ auth.user.email }}</span>
+            </span>
           </RouterLink>
           <BaseButton variant="secondary" @click="logout">{{ t('nav.logout') }}</BaseButton>
         </template>
@@ -92,12 +105,29 @@ async function logout(): Promise<void> {
   gap: var(--space-3);
 }
 
+.header__link {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header__link:hover,
+.header__link.router-link-active {
+  color: var(--color-primary);
+}
+
 .header__cabinet {
-  display: grid;
-  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text);
   text-decoration: none;
   line-height: 1.25;
+}
+
+.header__who {
+  display: grid;
 }
 
 .header__role {
@@ -117,8 +147,8 @@ async function logout(): Promise<void> {
 }
 
 @media (max-width: 640px) {
-  .header__email,
-  .header__role {
+  .header__who,
+  .header__link {
     display: none;
   }
 

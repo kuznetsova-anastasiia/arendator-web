@@ -28,7 +28,10 @@ function onClick(value: T): void {
 </script>
 
 <template>
-  <fieldset class="chips" :aria-describedby="error ? `${id}-error` : hint ? `${id}-hint` : undefined">
+  <fieldset
+    class="chips"
+    :aria-describedby="error ? `${id}-error` : hint ? `${id}-hint` : undefined"
+  >
     <legend class="chips__legend">{{ label }}</legend>
     <div class="chips__list">
       <label

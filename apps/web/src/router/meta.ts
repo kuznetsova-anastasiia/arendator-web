@@ -8,5 +8,6 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     guestOnly?: boolean
     roles?: Role[]
+    onboarding?: boolean
   }
 }

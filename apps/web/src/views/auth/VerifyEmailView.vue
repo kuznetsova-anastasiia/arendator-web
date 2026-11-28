@@ -9,7 +9,7 @@ import AuthCard from '@/components/layout/AuthCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { homeFor } from '@/router/access'
+import { landingFor } from '@/router/access'
 import { useAuthStore } from '@/stores/auth'
 
 const REDIRECT_DELAY_MS = 1500
@@ -39,7 +39,7 @@ onMounted(async () => {
     const user = await auth.verifyEmail(token)
     state.value = 'success'
     redirectTimer = setTimeout(() => {
-      void router.replace(homeFor(user.role))
+      void router.replace(landingFor(user))
     }, REDIRECT_DELAY_MS)
   } catch (caught) {
     error.value = toApiError(caught).code

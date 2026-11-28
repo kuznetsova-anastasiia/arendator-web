@@ -10,7 +10,7 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
 import { useApiForm } from '@/composables/useApiForm'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { homeFor, safeRedirect } from '@/router/access'
+import { landingFor, safeRedirect } from '@/router/access'
 import { useAuthStore } from '@/stores/auth'
 import { loginSchema } from '@/validation/auth'
 import { zodSchema } from '@/validation/zod-schema'
@@ -35,7 +35,11 @@ const resent = ref(false)
 const onSubmit = submit(async (values) => {
   resent.value = false
   const user = await auth.login(values)
-  await router.replace(safeRedirect(route.query.redirect) ?? homeFor(user.role))
+  await router.replace(
+    user.onboardingCompleted
+      ? (safeRedirect(route.query.redirect) ?? landingFor(user))
+      : landingFor(user),
+  )
 })
 
 async function resend(): Promise<void> {

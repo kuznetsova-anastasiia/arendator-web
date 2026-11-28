@@ -1,14 +1,7 @@
 import { z } from 'zod'
 
 import type { AgentProfilePayload, TenantProfilePayload } from '@/api/profile'
-import {
-  LIVING_WITH,
-  OCCUPATIONS,
-  PETS,
-  type Me,
-  type Role,
-  SMOKING,
-} from '@/api/types'
+import { LIVING_WITH, OCCUPATIONS, PETS, type Me, type Role, SMOKING } from '@/api/types'
 import { ageOn, isRealDate, MAX_AGE, MIN_AGE } from '@/utils/date'
 
 export const NAME_MIN_LENGTH = 2

@@ -1,16 +1,21 @@
 import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 
-import type { Role } from '@/api/types'
+import type { Role, User } from '@/api/types'
 
 import './meta'
 
 export interface AccessState {
   isAuthenticated: boolean
   role: Role | null
+  onboardingCompleted?: boolean
 }
 
 export function homeFor(role: Role): RouteLocationRaw {
   return role === 'tenant' ? { name: 'my-requests' } : { name: 'feed' }
+}
+
+export function landingFor(user: Pick<User, 'role' | 'onboardingCompleted'>): RouteLocationRaw {
+  return user.onboardingCompleted ? homeFor(user.role) : { name: 'onboarding' }
 }
 
 export function safeRedirect(value: unknown): string | null {
@@ -40,6 +45,10 @@ export function resolveAccess(
   }
 
   if (meta.roles && state.role && !meta.roles.includes(state.role)) {
+    return homeFor(state.role)
+  }
+
+  if (meta.onboarding && state.onboardingCompleted && state.role) {
     return homeFor(state.role)
   }
 

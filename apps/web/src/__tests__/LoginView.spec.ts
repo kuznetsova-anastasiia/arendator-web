@@ -27,6 +27,7 @@ function createTestRouter() {
       { path: '/forgot-password', name: 'forgot-password', component: Empty },
       { path: '/my-requests', name: 'my-requests', component: Empty },
       { path: '/feed', name: 'feed', component: Empty },
+      { path: '/onboarding', name: 'onboarding', component: Empty },
     ],
   })
 }
@@ -92,7 +93,7 @@ describe('LoginView', () => {
         role: 'realtor',
         locale: 'en',
         emailVerified: true,
-        onboardingCompleted: false,
+        onboardingCompleted: true,
         avatarUrl: null,
         createdAt: '2026-11-28T00:00:00.000Z',
       },

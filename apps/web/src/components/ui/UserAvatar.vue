@@ -28,7 +28,10 @@ const initials = computed(() => {
 </script>
 
 <template>
-  <span class="avatar" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.38}px` }">
+  <span
+    class="avatar"
+    :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.38}px` }"
+  >
     <img v-if="src && !failed" :src="src" alt="" @error="failed = true" />
     <span v-else-if="initials" aria-hidden="true">{{ initials }}</span>
     <svg v-else viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true">

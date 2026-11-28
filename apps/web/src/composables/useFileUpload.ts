@@ -3,7 +3,14 @@ import { ref } from 'vue'
 import { toApiError } from '@/api/errors'
 import type { ApiErrorCode } from '@/api/types'
 
-export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif']
+export const IMAGE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/avif',
+]
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 interface FileUploadOptions {

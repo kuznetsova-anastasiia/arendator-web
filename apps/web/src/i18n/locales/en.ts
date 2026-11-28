@@ -89,7 +89,7 @@ const en: MessageSchema = {
     verify: {
       title: 'Email confirmation',
       loading: 'Checking the link…',
-      success: 'Email confirmed. Opening your account…',
+      success: 'Email confirmed. Taking you further…',
       missing: 'The link has no confirmation code.',
       requestNew: 'Sign in and we will send a new email.',
       toLogin: 'Go to sign in',
@@ -196,7 +196,9 @@ const en: MessageSchema = {
     title: 'My profile',
     save: 'Save changes',
     saved: 'Changes saved',
-    memberSince: 'On Arendator since {date}',
+    memberSince: 'Joined {date}',
+    role: 'Role',
+    registered: 'Joined',
     viewPublic: 'How others see me',
     fields: {
       name: 'Name',

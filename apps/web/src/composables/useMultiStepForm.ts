@@ -1,4 +1,4 @@
-import type { FormContext, GenericObject, Path } from 'vee-validate'
+import type { GenericObject, Path } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
 
 export interface FormStep<TValues> {
@@ -6,8 +6,14 @@ export interface FormStep<TValues> {
   fields: Path<TValues>[]
 }
 
+interface StepForm {
+  values: object
+  setValues: (values: never, shouldValidate?: boolean) => void
+  validateField: (field: never) => Promise<{ valid: boolean }>
+}
+
 interface MultiStepOptions<TValues extends GenericObject> {
-  form: Pick<FormContext<TValues>, 'values' | 'setValues' | 'validateField'>
+  form: StepForm
   steps: () => FormStep<TValues>[]
   draftKey?: string
 }
@@ -23,7 +29,9 @@ function readDraft<T>(key: string | undefined): Partial<T> | null {
   }
 }
 
-export function useMultiStepForm<TValues extends GenericObject>(options: MultiStepOptions<TValues>) {
+export function useMultiStepForm<TValues extends GenericObject>(
+  options: MultiStepOptions<TValues>,
+) {
   const index = ref(0)
   const steps = computed(() => options.steps())
   const current = computed(() => steps.value[Math.min(index.value, steps.value.length - 1)]!)
@@ -33,7 +41,7 @@ export function useMultiStepForm<TValues extends GenericObject>(options: MultiSt
   const draft = readDraft<TValues>(options.draftKey)
 
   if (draft) {
-    options.form.setValues(draft as Parameters<typeof options.form.setValues>[0], false)
+    options.form.setValues(draft as never, false)
   }
 
   if (options.draftKey) {
@@ -52,7 +60,7 @@ export function useMultiStepForm<TValues extends GenericObject>(options: MultiSt
 
   async function validateCurrent(): Promise<boolean> {
     const results = await Promise.all(
-      current.value.fields.map((field) => options.form.validateField(field)),
+      current.value.fields.map((field) => options.form.validateField(field as never)),
     )
     return results.every((result) => result.valid)
   }

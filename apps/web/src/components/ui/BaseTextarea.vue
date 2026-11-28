@@ -24,7 +24,11 @@ const nearLimit = computed(() => length.value > props.maxlength * 0.9)
   <div class="field" :class="{ 'field--invalid': error }">
     <div class="field__top">
       <label class="field__label" :for="id">{{ label }}</label>
-      <span class="field__counter" :class="{ 'field__counter--near': nearLimit }" aria-hidden="true">
+      <span
+        class="field__counter"
+        :class="{ 'field__counter--near': nearLimit }"
+        aria-hidden="true"
+      >
         {{ length }}/{{ maxlength }}
       </span>
     </div>

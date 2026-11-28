@@ -88,7 +88,7 @@ export default {
     verify: {
       title: 'Підтвердження email',
       loading: 'Перевіряємо посилання…',
-      success: 'Email підтверджено. Переходимо до кабінету…',
+      success: 'Email підтверджено. Переходимо далі…',
       missing: 'У посиланні немає коду підтвердження.',
       requestNew: 'Увійдіть, і ми надішлемо новий лист.',
       toLogin: 'До входу',
@@ -195,7 +195,9 @@ export default {
     title: 'Мій профіль',
     save: 'Зберегти зміни',
     saved: 'Зміни збережено',
-    memberSince: 'На Arendator з {date}',
+    memberSince: 'Реєстрація: {date}',
+    role: 'Роль',
+    registered: 'Реєстрація',
     viewPublic: 'Як мене бачать інші',
     fields: {
       name: 'Ім’я',

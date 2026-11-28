@@ -27,6 +27,8 @@ export function ageOn(birthDate: string, today: Date = new Date()): number {
 }
 
 export function yearsAgo(years: number, today: Date = new Date()): string {
-  const date = new Date(Date.UTC(today.getUTCFullYear() - years, today.getUTCMonth(), today.getUTCDate()))
+  const date = new Date(
+    Date.UTC(today.getUTCFullYear() - years, today.getUTCMonth(), today.getUTCDate()),
+  )
   return toDateOnly(date)
 }

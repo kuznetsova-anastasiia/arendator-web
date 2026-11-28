@@ -64,6 +64,24 @@ const router = createRouter({
       meta: { titleKey: 'titles.feed', roles: ['realtor', 'owner'] },
     },
     {
+      path: '/onboarding',
+      name: 'onboarding',
+      component: () => import('@/views/profile/OnboardingView.vue'),
+      meta: { titleKey: 'titles.onboarding', requiresAuth: true, onboarding: true },
+    },
+    {
+      path: '/profile',
+      name: 'profile',
+      component: () => import('@/views/profile/ProfileView.vue'),
+      meta: { titleKey: 'titles.profile', requiresAuth: true },
+    },
+    {
+      path: '/users/:id',
+      name: 'public-profile',
+      component: () => import('@/views/profile/PublicProfileView.vue'),
+      meta: { titleKey: 'titles.publicProfile', requiresAuth: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
@@ -75,7 +93,11 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.init()
-  return resolveAccess(to, { isAuthenticated: auth.isAuthenticated, role: auth.role })
+  return resolveAccess(to, {
+    isAuthenticated: auth.isAuthenticated,
+    role: auth.role,
+    onboardingCompleted: auth.user?.onboardingCompleted,
+  })
 })
 
 export function applyTitle(route: RouteLocationNormalizedLoaded): void {

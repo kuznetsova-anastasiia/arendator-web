@@ -28,7 +28,7 @@ export function useApiForm<TValues extends GenericObject, TOutput extends Generi
     return form.defineField(path, { validateOnModelUpdate: false })
   }
 
-  function submit(action: (values: TOutput) => Promise<void>) {
+  function submit(action: (values: TOutput) => Promise<void>, onInvalid?: () => void) {
     return form.handleSubmit(async (values) => {
       formError.value = null
 
@@ -44,8 +44,12 @@ export function useApiForm<TValues extends GenericObject, TOutput extends Generi
         }
 
         formError.value = apiError.code
+
+        if (apiError.fieldErrors.length > 0) {
+          onInvalid?.()
+        }
       }
-    })
+    }, onInvalid)
   }
 
   return {
