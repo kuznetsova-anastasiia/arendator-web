@@ -2,6 +2,8 @@ import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 
 import type { Role } from '@/api/types'
 
+import './meta'
+
 export interface AccessState {
   isAuthenticated: boolean
   role: Role | null
