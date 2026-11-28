@@ -12,6 +12,9 @@ export const ErrorCode = {
   InvalidCredentials: 'AUTH_INVALID_CREDENTIALS',
   EmailNotVerified: 'AUTH_EMAIL_NOT_VERIFIED',
   InvalidToken: 'AUTH_INVALID_TOKEN',
+  InvalidImage: 'FILE_INVALID_IMAGE',
+  FileTooLarge: 'FILE_TOO_LARGE',
+  ProfileRequired: 'PROFILE_REQUIRED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
