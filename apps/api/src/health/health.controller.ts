@@ -5,9 +5,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { Public } from '../auth/decorators/auth.decorators.js';
 import { HealthService, type HealthStatus } from './health.service.js';
 
 @ApiTags('health')
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}

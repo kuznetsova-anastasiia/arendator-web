@@ -25,7 +25,8 @@ const copy: Record<TemplateName, Record<Locale, TemplateCopy>> = {
       body: 'Щоб завершити реєстрацію, підтвердіть свою адресу електронної пошти.',
       action: 'Підтвердити email',
       expires: 'Посилання дійсне 24 години.',
-      ignore: 'Якщо ви не реєструвалися в Arendator, просто проігноруйте цей лист.',
+      ignore:
+        'Якщо ви не реєструвалися в Arendator, просто проігноруйте цей лист.',
     },
     en: {
       subject: 'Confirm your email for Arendator',
@@ -43,7 +44,8 @@ const copy: Record<TemplateName, Record<Locale, TemplateCopy>> = {
       body: 'Ми отримали запит на зміну пароля для вашого акаунта.',
       action: 'Встановити новий пароль',
       expires: 'Посилання дійсне 1 годину.',
-      ignore: 'Якщо ви не надсилали цей запит, проігноруйте лист. Пароль залишиться без змін.',
+      ignore:
+        'Якщо ви не надсилали цей запит, проігноруйте лист. Пароль залишиться без змін.',
     },
     en: {
       subject: 'Reset your Arendator password',
@@ -51,7 +53,8 @@ const copy: Record<TemplateName, Record<Locale, TemplateCopy>> = {
       body: 'We received a request to change the password for your account.',
       action: 'Set a new password',
       expires: 'The link is valid for 1 hour.',
-      ignore: 'If you did not request this, ignore this email. Your password will stay the same.',
+      ignore:
+        'If you did not request this, ignore this email. Your password will stay the same.',
     },
   },
 };
@@ -64,13 +67,24 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function render(template: TemplateName, locale: Locale, link: string): MailMessage {
+function render(
+  template: TemplateName,
+  locale: Locale,
+  link: string,
+): MailMessage {
   const t = copy[template][locale];
   const safeLink = escapeHtml(link);
 
-  const text = [t.greeting, '', t.body, '', `${t.action}: ${link}`, '', t.expires, t.ignore].join(
-    '\n',
-  );
+  const text = [
+    t.greeting,
+    '',
+    t.body,
+    '',
+    `${t.action}: ${link}`,
+    '',
+    t.expires,
+    t.ignore,
+  ].join('\n');
 
   const html = `<!doctype html>
 <html lang="${locale}">
@@ -98,6 +112,9 @@ export function verifyEmailMessage(locale: Locale, link: string): MailMessage {
   return render('verifyEmail', locale, link);
 }
 
-export function resetPasswordMessage(locale: Locale, link: string): MailMessage {
+export function resetPasswordMessage(
+  locale: Locale,
+  link: string,
+): MailMessage {
   return render('resetPassword', locale, link);
 }

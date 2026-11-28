@@ -24,7 +24,9 @@ describe('validateEnv', () => {
   });
 
   it('parses boolean strings', () => {
-    expect(validateEnv({ ...validEnv, COOKIE_SECURE: 'true' }).COOKIE_SECURE).toBe(true);
+    expect(
+      validateEnv({ ...validEnv, COOKIE_SECURE: 'true' }).COOKIE_SECURE,
+    ).toBe(true);
   });
 
   it('throws when a required variable is missing', () => {
@@ -34,8 +36,8 @@ describe('validateEnv', () => {
   });
 
   it('rejects a short JWT secret', () => {
-    expect(() => validateEnv({ ...validEnv, JWT_ACCESS_SECRET: 'short' })).toThrow(
-      /JWT_ACCESS_SECRET/,
-    );
+    expect(() =>
+      validateEnv({ ...validEnv, JWT_ACCESS_SECRET: 'short' }),
+    ).toThrow(/JWT_ACCESS_SECRET/);
   });
 });

@@ -4,7 +4,11 @@ import { createTransport, type Transporter } from 'nodemailer';
 
 import type { Env } from '../config/env.js';
 import type { Locale } from '../generated/prisma/enums.js';
-import { type MailMessage, resetPasswordMessage, verifyEmailMessage } from './mail.templates.js';
+import {
+  type MailMessage,
+  resetPasswordMessage,
+  verifyEmailMessage,
+} from './mail.templates.js';
 
 @Injectable()
 export class MailService {
@@ -23,12 +27,26 @@ export class MailService {
     this.appUrl = config.get('APP_URL', { infer: true });
   }
 
-  async sendVerifyEmail(to: string, locale: Locale, token: string): Promise<void> {
-    await this.send(to, verifyEmailMessage(locale, this.link('/verify-email', token)));
+  async sendVerifyEmail(
+    to: string,
+    locale: Locale,
+    token: string,
+  ): Promise<void> {
+    await this.send(
+      to,
+      verifyEmailMessage(locale, this.link('/verify-email', token)),
+    );
   }
 
-  async sendResetPassword(to: string, locale: Locale, token: string): Promise<void> {
-    await this.send(to, resetPasswordMessage(locale, this.link('/reset-password', token)));
+  async sendResetPassword(
+    to: string,
+    locale: Locale,
+    token: string,
+  ): Promise<void> {
+    await this.send(
+      to,
+      resetPasswordMessage(locale, this.link('/reset-password', token)),
+    );
   }
 
   private link(path: string, token: string): string {
@@ -41,7 +59,10 @@ export class MailService {
     try {
       await this.transporter.sendMail({ from: this.from, to, ...message });
     } catch (error) {
-      this.logger.error(`Failed to send "${message.subject}" to ${to}`, error as Error);
+      this.logger.error(
+        `Failed to send "${message.subject}" to ${to}`,
+        error as Error,
+      );
     }
   }
 }
