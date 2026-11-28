@@ -7,7 +7,7 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'email' | 'password'
+    type?: 'text' | 'email' | 'password' | 'tel' | 'date' | 'number'
     hint?: string
     error?: string
     autocomplete?: string

@@ -30,6 +30,7 @@ const session: Session = {
     locale: 'uk',
     emailVerified: true,
     onboardingCompleted: false,
+    avatarUrl: null,
     createdAt: '2026-11-28T00:00:00.000Z',
   },
 }

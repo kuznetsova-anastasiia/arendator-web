@@ -74,6 +74,12 @@ export const useAuthStore = defineStore('auth', () => {
     writeSessionHint(false)
   }
 
+  function updateUser(patch: Partial<User>): void {
+    if (user.value) {
+      user.value = { ...user.value, ...patch }
+    }
+  }
+
   function setPendingEmail(email: string | null): void {
     pendingEmail.value = email
     writePendingEmail(email)
@@ -147,6 +153,7 @@ export const useAuthStore = defineStore('auth', () => {
     init,
     refreshSession,
     clearSession,
+    updateUser,
     register,
     login,
     verifyEmail,
