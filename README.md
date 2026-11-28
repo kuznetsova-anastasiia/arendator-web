@@ -2,14 +2,17 @@
 
 A rental marketplace with reverse listings: tenants describe the apartment they are looking for, and realtors and owners respond with offers.
 
-The product scope is described in [docs/mvp.md](docs/mvp.md).
+| Document | Contents |
+|---|---|
+| [docs/mvp.md](docs/mvp.md) | Product scope and development stages |
+| [docs/auth.md](docs/auth.md) | Authentication, sessions, roles and error codes |
 
 ## Stack
 
 | Part | Technologies |
 |---|---|
-| Frontend (`apps/web`) | Vue 3, TypeScript, Vite, Vue Router, Pinia, Vitest |
-| Backend (`apps/api`) | NestJS, TypeScript, Prisma, PostgreSQL, Swagger, Zod, Vitest |
+| Frontend (`apps/web`) | Vue 3, TypeScript, Vite, Vue Router, Pinia, vue-i18n, VeeValidate, Zod, Axios, Vitest |
+| Backend (`apps/api`) | NestJS, TypeScript, Prisma, PostgreSQL, JWT, argon2, Nodemailer, Swagger, Zod, Vitest |
 | Infrastructure | Docker, Docker Compose, PostgreSQL, SeaweedFS (S3), Mailpit, nginx |
 
 ## Quick start
@@ -32,6 +35,8 @@ The first start takes a few minutes while images are built. After that:
 | S3 storage | http://localhost:8333 |
 | PostgreSQL | localhost:5432 |
 
+Sign up at http://localhost:5173/register, then open the confirmation email in Mailpit at http://localhost:8025.
+
 The project works without a `.env` file because every variable has a default. To override ports or credentials, copy the example file and edit it:
 
 ```bash
@@ -51,7 +56,7 @@ cp .env.example .env
 |---|---|---|
 | `web` | built from `apps/web` | Vite dev server with hot reload. Proxies `/api` requests to `api` |
 | `api` | built from `apps/api` | NestJS API. Applies Prisma migrations on startup |
-| `postgres` | `postgres:18-alpine` | Main database |
+| `postgres` | `postgres:18-alpine` | Main database and the `arendator_test` database for e2e tests |
 | `storage` | `chrislusf/seaweedfs` | S3-compatible storage for apartment photos and avatars |
 | `storage-init` | `chrislusf/seaweedfs` | One-off job that creates the bucket if it does not exist, then exits |
 | `mailpit` | `axllent/mailpit` | Catches all outgoing emails in development and shows them in a web UI |
@@ -67,7 +72,8 @@ cp .env.example .env
 | Follow API logs | `docker compose logs -f api` |
 | Open a shell in the API container | `docker compose exec api sh` |
 | Create a Prisma migration | `docker compose exec api npx prisma migrate dev --name <name>` |
-| Run API tests | `docker compose exec api npm test` |
+| Run API unit tests | `docker compose exec api npm test` |
+| Run API e2e tests (uses `arendator_test`) | `docker compose exec api npm run test:e2e` |
 | Run web tests | `docker compose exec web npx vitest run` |
 | Stop everything | `docker compose down` |
 | Stop and delete all data | `docker compose down -v` |
@@ -90,6 +96,10 @@ Root `.env` (read by Docker Compose):
 | `S3_SECRET_KEY` | `arendator-secret` | S3 secret key |
 | `S3_PORT` | `8333` | Host port of the S3 API |
 | `MAILPIT_UI_PORT` | `8025` | Host port of the Mailpit UI |
+| `JWT_ACCESS_SECRET` | development value | Secret for signing access tokens, at least 32 characters. Must be changed in production |
+| `JWT_ACCESS_TTL_SECONDS` | `900` | Access token lifetime |
+| `REFRESH_TOKEN_TTL_DAYS` | `30` | Refresh token lifetime |
+| `MAIL_FROM` | `Arendator <no-reply@arendator.local>` | Sender of outgoing emails |
 
 The API builds its own variables (`DATABASE_URL`, `SMTP_HOST`, `S3_ENDPOINT` and others) from these values in `docker-compose.yml`. All API variables are validated with Zod on startup (`apps/api/src/config/env.ts`), so a missing or invalid value stops the API with a clear error instead of failing later at runtime.
 
@@ -119,6 +129,12 @@ Dependency files are copied before the source code, so Docker reuses the cached 
 **Volumes.** Database and file storage data are kept in named volumes (`postgres_data`, `storage_data`) and survive `docker compose down`. `docker compose down -v` removes them.
 
 **Configuration.** Secrets are never committed: `.env` is ignored by git and only `.env.example` is tracked. Every variable has a default in `docker-compose.yml`, so the project starts with a single command.
+
+**Test database.** E2E tests run against a separate `arendator_test` database, so they never touch development data. It is created by `docker/postgres/init/01-create-test-db.sh`. Postgres runs init scripts only when its data volume is empty, so on an existing volume create it once:
+
+```bash
+docker compose exec postgres psql -U arendator -c 'CREATE DATABASE "arendator_test";'
+```
 
 **Object storage.** SeaweedFS is used for S3-compatible storage because MinIO no longer publishes free Docker images. Anonymous access is disabled, and credentials are passed through environment variables.
 

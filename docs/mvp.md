@@ -48,7 +48,7 @@ Rules:
 ### 4.1. Authentication
 - Sign-up with email, password and role.
 - Email confirmation via a link.
-- Sign-in and sign-out.
+- Sign-in and sign-out. Sign-in is allowed only after the email is confirmed.
 - Password reset via an emailed link.
 - JWT: short-lived access token and refresh token in an httpOnly cookie.
 - Route protection on the frontend (router guards) and on the backend (role guards).
@@ -156,11 +156,17 @@ Realtors and owners can save listings to favorites and view the saved list.
 ### 4.11. Reports
 A "Report" button on listings, responses and profiles. A report is stored in the database with a reason; in the MVP reports are reviewed manually, without an admin panel.
 
+### 4.12. Localization
+- Interface languages: Ukrainian (default) and English, with a switcher in the header.
+- The language is detected from the saved choice, then from the browser languages.
+- The language chosen at sign-up is stored on the user and used for emails.
+- The API returns error codes, and the frontend translates them.
+
 ## 5. Data model
 
 ```
 User
-  id, email, passwordHash, role (tenant | realtor | owner),
+  id, email, passwordHash, role (tenant | realtor | owner), locale (uk | en),
   emailVerifiedAt, onboardingCompleted, createdAt, deletedAt
 
 TenantProfile
