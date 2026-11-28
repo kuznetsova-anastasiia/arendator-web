@@ -25,6 +25,33 @@ enum EmailTokenType {
   reset_password
 }
 
+enum LivingWith {
+  alone
+  partner
+  children
+  friends
+}
+
+enum Pets {
+  none
+  cat
+  dog
+  other
+}
+
+enum Smoking {
+  non_smoker
+  balcony
+  smoker
+}
+
+enum Occupation {
+  employed
+  student
+  freelance
+  other
+}
+
 model User {
   id                  String         @id @default(uuid()) @db.Uuid
   email               String         @unique
@@ -33,13 +60,48 @@ model User {
   locale              Locale         @default(uk)
   emailVerifiedAt     DateTime?      @map("email_verified_at")
   onboardingCompleted Boolean        @default(false) @map("onboarding_completed")
+  avatarKey           String?        @map("avatar_key")
   createdAt           DateTime       @default(now()) @map("created_at")
   updatedAt           DateTime       @updatedAt @map("updated_at")
   deletedAt           DateTime?      @map("deleted_at")
   refreshTokens       RefreshToken[]
   emailTokens         EmailToken[]
+  tenantProfile       TenantProfile?
+  agentProfile        AgentProfile?
 
   @@map("users")
+}
+
+model TenantProfile {
+  userId      String      @id @map("user_id") @db.Uuid
+  name        String
+  birthDate   DateTime    @map("birth_date") @db.Date
+  livingWith  LivingWith  @map("living_with")
+  peopleCount Int         @map("people_count")
+  pets        Pets
+  petsComment String?     @map("pets_comment")
+  smoking     Smoking
+  occupation  Occupation?
+  about       String?
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_profiles")
+}
+
+model AgentProfile {
+  userId          String   @id @map("user_id") @db.Uuid
+  name            String
+  phone           String
+  agency          String?
+  experienceYears Int?     @map("experience_years")
+  about           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("agent_profiles")
 }
 
 model RefreshToken {
