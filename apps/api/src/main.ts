@@ -2,20 +2,16 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import cookieParser from 'cookie-parser';
 
 import { AppModule } from './app.module.js';
-import { createValidationPipe } from './common/validation.js';
+import { configureApp } from './app.setup.js';
 import type { Env } from './config/env.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
-  app.set('trust proxy', 'loopback, linklocal, uniquelocal');
-  app.setGlobalPrefix('api');
-  app.use(cookieParser());
-  app.useGlobalPipes(createValidationPipe());
+  configureApp(app);
   app.enableCors({
     origin: config.get('CORS_ORIGIN', { infer: true }),
     credentials: true,
