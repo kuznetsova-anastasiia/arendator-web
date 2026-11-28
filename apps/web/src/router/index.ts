@@ -1,16 +1,90 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded } from 'vue-router'
 
-import HomeView from '@/views/HomeView.vue'
+import { i18n } from '@/i18n'
+import { useAuthStore } from '@/stores/auth'
+import './meta'
+import { resolveAccess } from './access'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior: () => ({ top: 0 }),
   routes: [
     {
       path: '/',
       name: 'home',
-      component: HomeView,
+      component: () => import('@/views/HomeView.vue'),
+      meta: { titleKey: 'titles.home' },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('@/views/auth/RegisterView.vue'),
+      meta: { titleKey: 'titles.register', guestOnly: true },
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/auth/LoginView.vue'),
+      meta: { titleKey: 'titles.login', guestOnly: true },
+    },
+    {
+      path: '/check-email',
+      name: 'check-email',
+      component: () => import('@/views/auth/CheckEmailView.vue'),
+      meta: { titleKey: 'titles.checkEmail', guestOnly: true },
+    },
+    {
+      path: '/verify-email',
+      name: 'verify-email',
+      component: () => import('@/views/auth/VerifyEmailView.vue'),
+      meta: { titleKey: 'titles.verifyEmail' },
+    },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/auth/ForgotPasswordView.vue'),
+      meta: { titleKey: 'titles.forgotPassword', guestOnly: true },
+    },
+    {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/auth/ResetPasswordView.vue'),
+      meta: { titleKey: 'titles.resetPassword', guestOnly: true },
+    },
+    {
+      path: '/my-requests',
+      name: 'my-requests',
+      component: () => import('@/views/app/MyRequestsView.vue'),
+      meta: { titleKey: 'titles.myRequests', roles: ['tenant'] },
+    },
+    {
+      path: '/feed',
+      name: 'feed',
+      component: () => import('@/views/app/FeedView.vue'),
+      meta: { titleKey: 'titles.feed', roles: ['realtor', 'owner'] },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { titleKey: 'titles.notFound' },
     },
   ],
 })
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  await auth.init()
+  return resolveAccess(to, { isAuthenticated: auth.isAuthenticated, role: auth.role })
+})
+
+export function applyTitle(route: RouteLocationNormalizedLoaded): void {
+  const appName = i18n.global.t('app.name')
+  document.title = route.meta.titleKey
+    ? `${i18n.global.t(route.meta.titleKey)} · ${appName}`
+    : appName
+}
+
+router.afterEach(applyTitle)
 
 export default router
