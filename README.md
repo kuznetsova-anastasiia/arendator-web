@@ -6,13 +6,14 @@ A rental marketplace with reverse listings: tenants describe the apartment they 
 |---|---|
 | [docs/mvp.md](docs/mvp.md) | Product scope and development stages |
 | [docs/auth.md](docs/auth.md) | Authentication, sessions, roles and error codes |
+| [docs/profile.md](docs/profile.md) | Profile questionnaire, public profiles and photo processing |
 
 ## Stack
 
 | Part | Technologies |
 |---|---|
 | Frontend (`apps/web`) | Vue 3, TypeScript, Vite, Vue Router, Pinia, vue-i18n, VeeValidate, Zod, Axios, Vitest |
-| Backend (`apps/api`) | NestJS, TypeScript, Prisma, PostgreSQL, JWT, argon2, Nodemailer, Swagger, Zod, Vitest |
+| Backend (`apps/api`) | NestJS, TypeScript, Prisma, PostgreSQL, JWT, argon2, Nodemailer, AWS SDK (S3), sharp, Swagger, Zod, Vitest |
 | Infrastructure | Docker, Docker Compose, PostgreSQL, SeaweedFS (S3), Mailpit, nginx |
 
 ## Quick start
@@ -72,6 +73,7 @@ cp .env.example .env
 | Follow API logs | `docker compose logs -f api` |
 | Open a shell in the API container | `docker compose exec api sh` |
 | Create a Prisma migration | `docker compose exec api npx prisma migrate dev --name <name>` |
+| Regenerate the Prisma client after a schema change | `docker compose exec api npx prisma generate` |
 | Run API unit tests | `docker compose exec api npm test` |
 | Run API e2e tests (uses `arendator_test`) | `docker compose exec api npm run test:e2e` |
 | Run web tests | `docker compose exec web npx vitest run` |

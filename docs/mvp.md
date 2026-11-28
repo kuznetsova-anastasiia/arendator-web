@@ -55,7 +55,7 @@ Rules:
 - Password of at least 8 characters, stored as a hash (bcrypt or argon2).
 
 ### 4.2. Onboarding (questionnaire)
-A multi-step form shown after the first sign-in. Until it is completed, a tenant cannot publish a listing and a realtor or owner cannot respond.
+A multi-step form shown after the email is confirmed. It can be skipped; the cabinet then shows a reminder. Until it is completed, a tenant cannot publish a listing and a realtor or owner cannot respond.
 
 **Tenant:**
 | Field | Type | Required |
@@ -137,7 +137,8 @@ Rules:
 
 ### 4.7. Profile
 - **Own profile:** view and edit questionnaire data and photo.
-- **Other user's profile:** public part only. Age is shown as a range (e.g. "25–30"), contacts are hidden until a response is accepted.
+- **Other user's profile:** public part only. Age is shown as a range (18–24, 25–29, 30–34, 35–39, 40–49, 50–59, 60+), contacts are hidden until a response is accepted.
+- **Photo:** processed on the server into a 512×512 WebP image. EXIF metadata, including GPS coordinates, is removed.
 - Realtors get a "Realtor" badge, owners get an "Owner" badge.
 
 ### 4.8. Settings
@@ -167,14 +168,14 @@ A "Report" button on listings, responses and profiles. A report is stored in the
 ```
 User
   id, email, passwordHash, role (tenant | realtor | owner), locale (uk | en),
-  emailVerifiedAt, onboardingCompleted, createdAt, deletedAt
+  emailVerifiedAt, onboardingCompleted, avatarKey, createdAt, deletedAt
 
 TenantProfile
   userId, name, birthDate, livingWith, peopleCount,
-  pets, petsComment, smoking, occupation, about, avatarUrl
+  pets, petsComment, smoking, occupation, about
 
 AgentProfile
-  userId, name, phone, agency, experienceYears, about, avatarUrl
+  userId, name, phone, agency, experienceYears, about
 
 UserSettings
   userId, showAvatar, showAge,
@@ -224,9 +225,10 @@ POST   /auth/verify-email
 POST   /auth/forgot-password
 POST   /auth/reset-password
 
-GET    /me
-PATCH  /me/profile
-POST   /me/onboarding
+GET    /me                        account and own profile
+PUT    /me/profile                create or update the profile, completes onboarding
+POST   /me/avatar                 upload a photo (multipart, up to 5 MB)
+DELETE /me/avatar
 GET    /me/settings
 PATCH  /me/settings
 PATCH  /me/password
@@ -260,7 +262,8 @@ POST   /favorites/:listingId
 DELETE /favorites/:listingId
 
 POST   /reports
-POST   /files                     photo upload to S3 (SeaweedFS)
+POST   /files                     response photos upload to S3 (SeaweedFS)
+GET    /files/avatars/:file       serve a processed avatar
 ```
 
 Validation with `class-validator`, documentation with Swagger (`/api/docs`).
