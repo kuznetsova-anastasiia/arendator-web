@@ -32,10 +32,17 @@ services:
       NODE_ENV: development
       PORT: 3000
       PRISMA_HIDE_UPDATE_MESSAGE: "true"
+      APP_URL: http://localhost:${WEB_PORT:-5173}
       CORS_ORIGIN: http://localhost:${WEB_PORT:-5173}
       DATABASE_URL: postgresql://${POSTGRES_USER:-arendator}:${POSTGRES_PASSWORD:-arendator}@postgres:5432/${POSTGRES_DB:-arendator}
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-arendator}:${POSTGRES_PASSWORD:-arendator}@postgres:5432/${POSTGRES_DB:-arendator}_test
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-access-secret-change-me-in-production}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-30}
+      COOKIE_SECURE: "false"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      MAIL_FROM: ${MAIL_FROM:-Arendator <no-reply@arendator.local>}
       S3_ENDPOINT: http://storage:8333
       S3_BUCKET: ${S3_BUCKET:-arendator}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-arendator}
@@ -73,6 +80,7 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
