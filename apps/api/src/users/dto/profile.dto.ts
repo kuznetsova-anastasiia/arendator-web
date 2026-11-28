@@ -22,7 +22,13 @@ import {
   Pets,
   Smoking,
 } from '../../generated/prisma/enums.js';
-import { ageOn, MAX_AGE, MIN_AGE, parseDateOnly } from '../age.js';
+import {
+  ageOn,
+  formatDateOnly,
+  MAX_AGE,
+  MIN_AGE,
+  parseDateOnly,
+} from '../age.js';
 
 export const NAME_MAX_LENGTH = 60;
 export const ABOUT_MAX_LENGTH = 500;
@@ -57,7 +63,7 @@ function IsAdultBirthDate(options?: ValidationOptions): PropertyDecorator {
 
           const date = parseDateOnly(value);
 
-          if (Number.isNaN(date.getTime())) {
+          if (Number.isNaN(date.getTime()) || formatDateOnly(date) !== value) {
             return false;
           }
 
