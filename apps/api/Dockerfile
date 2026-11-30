@@ -11,16 +11,23 @@ COPY . .
 EXPOSE 3000
 CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run start:dev"]
 
+FROM deps AS migrate
+USER node
+CMD ["npx", "prisma", "migrate", "deploy"]
+
 FROM deps AS build
 COPY . .
-RUN npm run build && npm prune --omit=dev --ignore-scripts
+RUN npm run build
+
+FROM base AS prod-deps
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm uninstall prisma --omit=dev --ignore-scripts && npm cache clean --force
 
 FROM base AS prod
 ENV NODE_ENV=production
-COPY --from=build --chown=node:node /app/package.json /app/prisma.config.ts ./
-COPY --from=build --chown=node:node /app/prisma ./prisma
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./
+COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["node", "dist/main.js"]
