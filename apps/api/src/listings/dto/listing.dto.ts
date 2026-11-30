@@ -36,20 +36,24 @@ const emptyToUndefined = ({ value }: { value: unknown }) => {
   return trimmed === '' || trimmed === null ? undefined : trimmed;
 };
 
-export function isMoveInDate(
-  value: unknown,
-  today: Date = new Date(),
-): boolean {
+export function isDateOnly(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
   }
 
   const date = parseDateOnly(value);
+  return !Number.isNaN(date.getTime()) && formatDateOnly(date) === value;
+}
 
-  if (Number.isNaN(date.getTime()) || formatDateOnly(date) !== value) {
+export function isMoveInDate(
+  value: unknown,
+  today: Date = new Date(),
+): boolean {
+  if (!isDateOnly(value)) {
     return false;
   }
 
+  const date = parseDateOnly(value);
   const start = parseDateOnly(formatDateOnly(today));
   const end = new Date(start.getTime() + MAX_MOVE_IN_DAYS * 24 * 60 * 60_000);
   return date >= start && date <= end;

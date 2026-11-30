@@ -59,12 +59,31 @@ export class ListingView {
   createdAt: Date;
 }
 
-export class ListingDetailsView extends ListingView {
-  @ApiProperty({ description: 'The current user is the author' })
-  isOwner: boolean;
-
+export class ListingWithTenantView extends ListingView {
   @ApiPropertyOptional({ type: PublicProfileView, nullable: true })
   tenant: PublicProfileView | null;
+}
+
+export class ListingDetailsView extends ListingWithTenantView {
+  @ApiProperty({ description: 'The current user is the author' })
+  isOwner: boolean;
+}
+
+export class FeedPageView {
+  @ApiProperty({ type: [ListingWithTenantView] })
+  items: ListingWithTenantView[];
+
+  @ApiProperty()
+  total: number;
+
+  @ApiProperty()
+  page: number;
+
+  @ApiProperty()
+  pageSize: number;
+
+  @ApiProperty()
+  pageCount: number;
 }
 
 export function toListingView(listing: Listing): ListingView {
@@ -86,12 +105,17 @@ export function toListingView(listing: Listing): ListingView {
   };
 }
 
+export function toListingWithTenantView(
+  listing: Listing & { tenant: UserWithProfiles },
+): ListingWithTenantView {
+  return Object.assign(toListingView(listing), {
+    tenant: toPublicProfileView(listing.tenant),
+  });
+}
+
 export function toListingDetailsView(
   listing: Listing & { tenant: UserWithProfiles },
   isOwner: boolean,
 ): ListingDetailsView {
-  return Object.assign(toListingView(listing), {
-    isOwner,
-    tenant: toPublicProfileView(listing.tenant),
-  });
+  return Object.assign(toListingWithTenantView(listing), { isOwner });
 }

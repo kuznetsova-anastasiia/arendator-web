@@ -6,15 +6,22 @@ import { ErrorCode } from '../common/error-codes.js';
 import { type FieldError, validationFailed } from '../common/validation.js';
 import { districtsBelongTo } from '../dictionaries/cities.js';
 import type { Listing, Prisma } from '../generated/prisma/client.js';
-import { ListingStatus, Role } from '../generated/prisma/enums.js';
+import { ListingStatus, Pets, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { parseDateOnly } from '../users/age.js';
+import {
+  FEED_PAGE_SIZE,
+  type FeedQueryDto,
+  type FeedSort,
+} from './dto/feed-query.dto.js';
 import type { ListingDto, SettableStatus } from './dto/listing.dto.js';
 import {
+  type FeedPageView,
   type ListingDetailsView,
   type ListingView,
   toListingDetailsView,
   toListingView,
+  toListingWithTenantView,
 } from './listing.view.js';
 
 export const LISTING_TTL_DAYS = 30;
@@ -35,6 +42,12 @@ const TRANSITIONS: Record<ListingStatus, SettableStatus[]> = {
 const withTenant = {
   tenant: { include: { tenantProfile: true, agentProfile: true } },
 } as const;
+
+const FEED_ORDER: Record<FeedSort, Prisma.ListingOrderByWithRelationInput[]> = {
+  newest: [{ createdAt: 'desc' }, { id: 'asc' }],
+  budget_asc: [{ budgetMin: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+  budget_desc: [{ budgetMax: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+};
 
 function expiresFrom(now: Date): Date {
   return new Date(now.getTime() + LISTING_TTL_DAYS * 24 * 60 * 60_000);
@@ -81,6 +94,33 @@ export class ListingsService {
     });
 
     return listings.map(toListingView);
+  }
+
+  async feed(
+    query: FeedQueryDto,
+    now: Date = new Date(),
+  ): Promise<FeedPageView> {
+    const where = this.feedWhere(query, now);
+    const page = query.page ?? 1;
+
+    const [total, listings] = await this.prisma.$transaction([
+      this.prisma.listing.count({ where }),
+      this.prisma.listing.findMany({
+        where,
+        include: withTenant,
+        orderBy: FEED_ORDER[query.sort ?? 'newest'],
+        skip: (page - 1) * FEED_PAGE_SIZE,
+        take: FEED_PAGE_SIZE,
+      }),
+    ]);
+
+    return {
+      items: listings.map(toListingWithTenantView),
+      total,
+      page,
+      pageSize: FEED_PAGE_SIZE,
+      pageCount: Math.ceil(total / FEED_PAGE_SIZE),
+    };
   }
 
   async findOne(
@@ -204,6 +244,73 @@ export class ListingsService {
     }
 
     return count;
+  }
+
+  private feedWhere(query: FeedQueryDto, now: Date): Prisma.ListingWhereInput {
+    const errors: FieldError[] = [];
+    const hasBudget =
+      query.budgetMin !== undefined || query.budgetMax !== undefined;
+
+    if (
+      query.districts?.length &&
+      (!query.city || !districtsBelongTo(query.city, query.districts))
+    ) {
+      errors.push({ field: 'districts', rules: ['belongsToCity'] });
+    }
+
+    if (hasBudget && !query.currency) {
+      errors.push({ field: 'currency', rules: ['requiredWithBudget'] });
+    }
+
+    if (
+      query.budgetMin !== undefined &&
+      query.budgetMax !== undefined &&
+      query.budgetMax < query.budgetMin
+    ) {
+      errors.push({ field: 'budgetMax', rules: ['notLessThanMin'] });
+    }
+
+    if (errors.length > 0) {
+      throw validationFailed(errors);
+    }
+
+    const profile: Prisma.TenantProfileWhereInput = {};
+
+    if (query.pets) {
+      profile.pets = query.pets === 'with' ? { not: Pets.none } : Pets.none;
+    }
+
+    if (query.household?.length) {
+      profile.livingWith = { in: query.household };
+    }
+
+    const conditions: Prisma.ListingWhereInput[] = [];
+
+    if (query.districts?.length) {
+      conditions.push({
+        OR: [
+          { districts: { isEmpty: true } },
+          { districts: { hasSome: query.districts } },
+        ],
+      });
+    }
+
+    return {
+      status: ListingStatus.active,
+      expiresAt: { gt: now },
+      tenant: { deletedAt: null, tenantProfile: { is: profile } },
+      city: query.city,
+      currency: hasBudget ? query.currency : undefined,
+      budgetMax:
+        query.budgetMin !== undefined ? { gte: query.budgetMin } : undefined,
+      budgetMin:
+        query.budgetMax !== undefined ? { lte: query.budgetMax } : undefined,
+      rooms: query.rooms?.length ? { hasSome: query.rooms } : undefined,
+      moveInDate: query.moveInBy
+        ? { lte: parseDateOnly(query.moveInBy) }
+        : undefined,
+      AND: conditions,
+    };
   }
 
   private toData(dto: ListingDto) {

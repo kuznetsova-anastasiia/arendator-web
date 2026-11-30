@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -25,8 +26,13 @@ import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser, Roles } from '../auth/decorators/auth.decorators.js';
 import { AppException } from '../common/app.exception.js';
 import { ErrorCode } from '../common/error-codes.js';
+import { FeedQueryDto } from './dto/feed-query.dto.js';
 import { ListingDto, ListingStatusDto } from './dto/listing.dto.js';
-import { ListingDetailsView, ListingView } from './listing.view.js';
+import {
+  FeedPageView,
+  ListingDetailsView,
+  ListingView,
+} from './listing.view.js';
 import { ListingsService } from './listings.service.js';
 
 const listingId = new ParseUUIDPipe({
@@ -55,6 +61,14 @@ export class ListingsController {
     @Body() dto: ListingDto,
   ): Promise<ListingView> {
     return this.listings.create(user.id, dto);
+  }
+
+  @Get()
+  @Roles('realtor', 'owner')
+  @ApiOkResponse({ type: FeedPageView })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED' })
+  feed(@Query() query: FeedQueryDto): Promise<FeedPageView> {
+    return this.listings.feed(query);
   }
 
   @Get('my')
