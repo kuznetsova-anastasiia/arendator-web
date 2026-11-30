@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -10,6 +10,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { useErrorMessage } from '@/composables/useErrorMessage'
+import { useProfileFacts } from '@/composables/useProfileFacts'
 
 const { t, d } = useI18n()
 const route = useRoute()
@@ -34,41 +35,7 @@ watch(
   { immediate: true },
 )
 
-const facts = computed(() => {
-  const tenant = user.value?.tenant
-
-  if (tenant) {
-    return [
-      tenant.ageRange && {
-        label: t('profile.public.age'),
-        value: t('profile.public.ageValue', { range: tenant.ageRange.replace('-', '–') }),
-      },
-      { label: t('profile.public.household'), value: t(`profile.livingWith.${tenant.livingWith}`) },
-      { label: t('profile.public.people'), value: String(tenant.peopleCount) },
-      {
-        label: t('profile.public.pets'),
-        value: tenant.petsComment ?? t(`profile.pets.${tenant.pets}`),
-      },
-      { label: t('profile.public.smoking'), value: t(`profile.smoking.${tenant.smoking}`) },
-      tenant.occupation && {
-        label: t('profile.public.occupation'),
-        value: t(`profile.occupation.${tenant.occupation}`),
-      },
-    ].filter(Boolean) as { label: string; value: string }[]
-  }
-
-  const agent = user.value?.agent
-
-  return [
-    agent?.agency && { label: t('profile.public.agency'), value: agent.agency },
-    agent?.experienceYears != null && {
-      label: t('profile.public.experience'),
-      value: t('profile.public.experienceValue', { years: agent.experienceYears }),
-    },
-  ].filter(Boolean) as { label: string; value: string }[]
-})
-
-const about = computed(() => user.value?.tenant?.about ?? user.value?.agent?.about ?? null)
+const { facts, about } = useProfileFacts(user)
 </script>
 
 <template>

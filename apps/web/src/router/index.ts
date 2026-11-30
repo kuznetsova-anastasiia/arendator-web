@@ -58,6 +58,24 @@ const router = createRouter({
       meta: { titleKey: 'titles.myRequests', roles: ['tenant'] },
     },
     {
+      path: '/my-requests/new',
+      name: 'listing-new',
+      component: () => import('@/views/listings/ListingFormView.vue'),
+      meta: { titleKey: 'titles.listingNew', roles: ['tenant'] },
+    },
+    {
+      path: '/my-requests/:id/edit',
+      name: 'listing-edit',
+      component: () => import('@/views/listings/ListingFormView.vue'),
+      meta: { titleKey: 'titles.listingEdit', roles: ['tenant'] },
+    },
+    {
+      path: '/listings/:id',
+      name: 'listing',
+      component: () => import('@/views/listings/ListingDetailView.vue'),
+      meta: { titleKey: 'titles.listing', requiresAuth: true },
+    },
+    {
       path: '/feed',
       name: 'feed',
       component: () => import('@/views/app/FeedView.vue'),
