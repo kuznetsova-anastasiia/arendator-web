@@ -72,6 +72,60 @@ export interface PublicProfile {
   } | null
 }
 
+export const LISTING_STATUSES = ['active', 'paused', 'expired', 'closed'] as const
+export const CURRENCIES = ['UAH', 'USD'] as const
+export const ROOM_OPTIONS = ['studio', 'one', 'two', 'three', 'four_plus'] as const
+export const RENT_TERMS = ['month', 'half_year', 'year'] as const
+export const WISHES = [
+  'furniture',
+  'appliances',
+  'washing_machine',
+  'dishwasher',
+  'balcony',
+  'parking',
+  'near_metro',
+  'pets_allowed',
+] as const
+
+export type ListingStatus = (typeof LISTING_STATUSES)[number]
+export type Currency = (typeof CURRENCIES)[number]
+export type RoomOption = (typeof ROOM_OPTIONS)[number]
+export type RentTerm = (typeof RENT_TERMS)[number]
+export type Wish = (typeof WISHES)[number]
+
+export interface Listing {
+  id: string
+  city: string
+  districts: string[]
+  budgetMin: number
+  budgetMax: number
+  currency: Currency
+  rooms: RoomOption[]
+  moveInDate: string
+  rentTerm: RentTerm
+  wishes: Wish[]
+  description: string | null
+  status: ListingStatus
+  expiresAt: string
+  createdAt: string
+}
+
+export interface ListingDetails extends Listing {
+  isOwner: boolean
+  tenant: PublicProfile | null
+}
+
+export interface LocalizedName {
+  uk: string
+  en: string
+}
+
+export interface City {
+  key: string
+  name: LocalizedName
+  districts: { key: string; name: LocalizedName }[]
+}
+
 export interface Session {
   accessToken: string
   expiresIn: number
@@ -95,6 +149,9 @@ export const API_ERROR_CODES = [
   'FILE_INVALID_IMAGE',
   'FILE_TOO_LARGE',
   'PROFILE_REQUIRED',
+  'LISTING_LIMIT_REACHED',
+  'LISTING_NOT_EDITABLE',
+  'LISTING_INVALID_STATUS',
   'NETWORK_ERROR',
   'UNKNOWN',
 ] as const

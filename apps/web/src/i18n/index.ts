@@ -47,8 +47,14 @@ export const i18n = createI18n<[MessageSchema], AppLocale, false>({
   fallbackLocale: DEFAULT_LOCALE,
   messages: { uk, en },
   datetimeFormats: {
-    uk: { short: { year: 'numeric', month: 'long' } },
-    en: { short: { year: 'numeric', month: 'long' } },
+    uk: {
+      short: { year: 'numeric', month: 'long' },
+      day: { day: 'numeric', month: 'long', year: 'numeric' },
+    },
+    en: {
+      short: { year: 'numeric', month: 'long' },
+      day: { day: 'numeric', month: 'long', year: 'numeric' },
+    },
   },
 })
 
