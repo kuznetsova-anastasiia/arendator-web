@@ -15,6 +15,9 @@ export const ErrorCode = {
   InvalidImage: 'FILE_INVALID_IMAGE',
   FileTooLarge: 'FILE_TOO_LARGE',
   ProfileRequired: 'PROFILE_REQUIRED',
+  ListingLimitReached: 'LISTING_LIMIT_REACHED',
+  ListingNotEditable: 'LISTING_NOT_EDITABLE',
+  ListingInvalidStatus: 'LISTING_INVALID_STATUS',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

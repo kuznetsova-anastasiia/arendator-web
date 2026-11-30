@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module.js';
@@ -10,6 +11,7 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.js';
 import { DictionariesModule } from './dictionaries/dictionaries.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ListingsModule } from './listings/listings.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -28,12 +30,14 @@ import { UsersModule } from './users/users.module.js';
         skipIf: () => config.get('NODE_ENV', { infer: true }) === 'test',
       }),
     }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     StorageModule,
     HealthModule,
     AuthModule,
     UsersModule,
     DictionariesModule,
+    ListingsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
