@@ -8,6 +8,7 @@ A rental marketplace with reverse listings: tenants describe the apartment they 
 | [docs/auth.md](docs/auth.md) | Authentication, sessions, roles and error codes |
 | [docs/profile.md](docs/profile.md) | Profile questionnaire, public profiles and photo processing |
 | [docs/listings.md](docs/listings.md) | Tenant requests: fields, statuses, limits and expiry |
+| [docs/feed.md](docs/feed.md) | Requests feed: filters, URL sync and pagination |
 
 ## Stack
 

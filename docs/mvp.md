@@ -106,7 +106,7 @@ Filters:
 
 Sorting: newest first, budget ascending or descending.
 
-Filters are stored in URL query parameters so the page can be shared via a link and survives a reload. Pagination of 20 cards per page. Cards show a "You have already responded" badge.
+Filters are stored in URL query parameters so the page can be shared via a link and survives a reload. Pagination of 20 cards per page. Cards show a "You have already responded" badge (added with responses in stage 5). Details: [feed.md](feed.md).
 
 ### 4.5. Responses
 A response is a structured offer, not a plain message.
