@@ -8,6 +8,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.js';
+import { DictionariesModule } from './dictionaries/dictionaries.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { StorageModule } from './storage/storage.module.js';
@@ -32,6 +33,7 @@ import { UsersModule } from './users/users.module.js';
     HealthModule,
     AuthModule,
     UsersModule,
+    DictionariesModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
