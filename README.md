@@ -7,6 +7,7 @@ A rental marketplace with reverse listings: tenants describe the apartment they 
 | [docs/mvp.md](docs/mvp.md) | Product scope and development stages |
 | [docs/auth.md](docs/auth.md) | Authentication, sessions, roles and error codes |
 | [docs/profile.md](docs/profile.md) | Profile questionnaire, public profiles and photo processing |
+| [docs/listings.md](docs/listings.md) | Tenant requests: fields, statuses, limits and expiry |
 
 ## Stack
 

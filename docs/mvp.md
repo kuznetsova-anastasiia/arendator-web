@@ -77,8 +77,8 @@ Users can go back to the previous step and the draft is saved. All data can be e
 
 ### 4.3. Tenant listings
 Fields:
-- city (one) and districts (several);
-- budget range and currency;
+- city (one) and districts (several, none means any district). Cities in the MVP: Kyiv, Lviv, Odesa with their administrative districts;
+- budget range and currency (UAH or USD);
 - rooms: studio / 1 / 2 / 3 / 4+ (multiple choice);
 - preferred move-in date;
 - rental term: from 1 month / from 6 months / from 1 year;
@@ -87,9 +87,11 @@ Fields:
 
 Household, pets and smoking data come from the profile and are shown on the listing card automatically.
 
-Statuses: `active` → `paused` → `closed`. A listing is archived automatically after 30 days unless extended; extending takes one click.
+Statuses: `active`, `paused`, `expired`, `closed`. A listing expires automatically after 30 days; extending takes one click and also brings an expired listing back. Closing is final.
 
-Limits: no more than 3 active listings per tenant.
+Only tenants with a filled in profile can publish.
+
+Limits: no more than 3 open (active or paused) listings per tenant.
 
 ### 4.4. Feed and filters
 Available to realtors and owners only.
@@ -184,7 +186,7 @@ UserSettings
 Listing
   id, tenantId, city, districts[], budgetMin, budgetMax, currency,
   rooms[], moveInDate, rentTerm, wishes[], description,
-  status (active | paused | closed), expiresAt, createdAt
+  status (active | paused | expired | closed), expiresAt, closedAt, createdAt
 
 Response
   id, listingId, authorId, address, price, rooms, area, floor,
@@ -240,9 +242,11 @@ GET    /listings                  feed with filters (realtor, owner)
 POST   /listings                  create (tenant)
 GET    /listings/my               own listings (tenant)
 GET    /listings/:id
-PATCH  /listings/:id
-POST   /listings/:id/extend
-PATCH  /listings/:id/status
+PUT    /listings/:id              edit an open listing (author)
+POST   /listings/:id/extend       30 more days, reopens an expired listing
+PATCH  /listings/:id/status       active / paused / closed
+
+GET    /dictionaries/cities       cities and districts with uk and en names
 
 GET    /listings/:id/responses    responses to a listing (tenant, listing author)
 POST   /listings/:id/responses    respond (realtor, owner)
