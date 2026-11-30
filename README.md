@@ -154,6 +154,16 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --w
 
 Only nginx is published (http://localhost:8080), secrets are required, migrations run as a one-off job, containers are read-only and run as non-root users. Details: [docs/docker.md](docs/docker.md).
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests:
+
+| Job | Checks |
+|---|---|
+| Web | Prettier, oxlint, ESLint, type check, unit and component tests, production build |
+| API | Prettier, oxlint, build, unit tests, e2e tests against a PostgreSQL service container |
+| Docker | Validates both Compose files, builds the `api`, `migrate` and `web` production images with layer cache |
+
 ## Running without Docker
 
 Requires Node.js 24 (see `.nvmrc`) and running PostgreSQL, S3 and SMTP services.
