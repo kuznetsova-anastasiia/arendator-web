@@ -106,7 +106,7 @@ function digitsOnly(value: string): string {
 .budget__field {
   display: grid;
   gap: var(--space-1);
-  flex: 1 1 120px;
+  flex: 1 1 90px;
   min-width: 0;
 }
 

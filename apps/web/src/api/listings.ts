@@ -1,5 +1,14 @@
 import { http } from './http'
-import type { City, Currency, Listing, ListingDetails, RentTerm, RoomOption, Wish } from './types'
+import type {
+  City,
+  Currency,
+  FeedPage,
+  Listing,
+  ListingDetails,
+  RentTerm,
+  RoomOption,
+  Wish,
+} from './types'
 
 export interface ListingPayload {
   city: string
@@ -17,6 +26,11 @@ export interface ListingPayload {
 export type SettableStatus = 'active' | 'paused' | 'closed'
 
 export const listingsApi = {
+  async feed(params: Record<string, string>, signal?: AbortSignal): Promise<FeedPage> {
+    const { data } = await http.get<FeedPage>('/listings', { params, signal })
+    return data
+  },
+
   async mine(): Promise<Listing[]> {
     const { data } = await http.get<Listing[]>('/listings/my')
     return data

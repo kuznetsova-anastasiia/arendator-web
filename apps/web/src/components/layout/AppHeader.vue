@@ -6,6 +6,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { homeFor } from '@/router/access'
 import { useAuthStore } from '@/stores/auth'
+import { useFeedStore } from '@/stores/feed'
 import { useListingsStore } from '@/stores/listings'
 import { useProfileStore } from '@/stores/profile'
 import LanguageSwitcher from './LanguageSwitcher.vue'
@@ -14,6 +15,7 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const profile = useProfileStore()
 const listings = useListingsStore()
+const feed = useFeedStore()
 const router = useRouter()
 
 async function logout(): Promise<void> {
@@ -22,6 +24,7 @@ async function logout(): Promise<void> {
   } finally {
     profile.reset()
     listings.reset()
+    feed.reset()
     await router.push({ name: 'home' })
   }
 }

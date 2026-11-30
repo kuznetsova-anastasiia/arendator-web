@@ -20,10 +20,16 @@ const isOpen = computed(() => ['active', 'paused'].includes(props.listing.status
 <template>
   <article class="card" :class="{ 'card--muted': !isOpen }">
     <header class="card__header">
-      <StatusBadge :status="listing.status" />
-      <span v-if="isOpen" class="card__expires" :class="{ 'card__expires--soon': expiresIn <= 5 }">
-        {{ t('listings.expiresOn', { date: d(new Date(listing.expiresAt), 'day') }) }}
-      </span>
+      <slot name="header">
+        <StatusBadge :status="listing.status" />
+        <span
+          v-if="isOpen"
+          class="card__expires"
+          :class="{ 'card__expires--soon': expiresIn <= 5 }"
+        >
+          {{ t('listings.expiresOn', { date: d(new Date(listing.expiresAt), 'day') }) }}
+        </span>
+      </slot>
     </header>
 
     <RouterLink class="card__title" :to="{ name: 'listing', params: { id: listing.id } }">

@@ -110,9 +110,26 @@ export interface Listing {
   createdAt: string
 }
 
-export interface ListingDetails extends Listing {
-  isOwner: boolean
+export interface ListingWithTenant extends Listing {
   tenant: PublicProfile | null
+}
+
+export interface ListingDetails extends ListingWithTenant {
+  isOwner: boolean
+}
+
+export const FEED_SORTS = ['newest', 'budget_asc', 'budget_desc'] as const
+export const PETS_FILTERS = ['with', 'without'] as const
+
+export type FeedSort = (typeof FEED_SORTS)[number]
+export type PetsFilter = (typeof PETS_FILTERS)[number]
+
+export interface FeedPage {
+  items: ListingWithTenant[]
+  total: number
+  page: number
+  pageSize: number
+  pageCount: number
 }
 
 export interface LocalizedName {

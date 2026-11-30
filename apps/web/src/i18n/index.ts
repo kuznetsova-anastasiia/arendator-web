@@ -41,11 +41,20 @@ export function detectLocale(
   return DEFAULT_LOCALE
 }
 
+const ukrainianPlural = new Intl.PluralRules('uk')
+
+export function ukrainianPluralIndex(choice: number, choicesLength: number): number {
+  const form = ukrainianPlural.select(choice)
+  const index = form === 'one' ? 0 : form === 'few' ? 1 : 2
+  return Math.min(index, choicesLength - 1)
+}
+
 export const i18n = createI18n<[MessageSchema], AppLocale, false>({
   legacy: false,
   locale: detectLocale(),
   fallbackLocale: DEFAULT_LOCALE,
   messages: { uk, en },
+  pluralRules: { uk: ukrainianPluralIndex },
   datetimeFormats: {
     uk: {
       short: { year: 'numeric', month: 'long' },

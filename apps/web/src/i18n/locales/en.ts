@@ -166,15 +166,6 @@ const en: MessageSchema = {
   },
   cabinet: {
     greeting: 'Signed in as {email}',
-    soon: 'Coming soon',
-    tenant: {
-      title: 'My requests',
-      text: 'Your rental requests and responses from realtors and owners will appear here.',
-    },
-    agent: {
-      title: 'Request feed',
-      text: 'The feed of tenant requests with filters by city, budget and rooms will appear here.',
-    },
     completeProfile: {
       title: 'Fill in your profile',
       tenant: 'You need a profile to publish a rental request.',
@@ -369,6 +360,54 @@ const en: MessageSchema = {
       noDescription: 'The tenant has not added a description.',
       notFound: 'The request was not found or is no longer active.',
       back: 'Back to my requests',
+    },
+  },
+  feed: {
+    title: 'Requests feed',
+    subtitle: 'Tenants who are looking for a home right now',
+    found: 'Found {n} request | Found {n} requests',
+    filters: 'Filters',
+    reset: 'Reset filters',
+    cityHint: 'Choose a city to pick districts',
+    fields: {
+      city: 'City',
+      districts: 'Districts',
+      budget: 'Tenant budget',
+      rooms: 'Rooms',
+      moveInBy: 'Move in by',
+      pets: 'Pets',
+      household: 'Who will live',
+      sort: 'Sort',
+    },
+    pets: {
+      with: 'With pets',
+      without: 'No pets',
+    },
+    household: {
+      alone: 'One person',
+      partner: 'Couple',
+      children: 'With children',
+      friends: 'With friends',
+    },
+    sort: {
+      newest: 'Newest',
+      budget_asc: 'Budget ↑',
+      budget_desc: 'Budget ↓',
+    },
+    people: '{n} person | {n} people',
+    withPet: 'pet: {pet}',
+    noPets: 'no pets',
+    empty: {
+      title: 'Nothing found',
+      text: 'Try removing some of the filters.',
+      noneTitle: 'No active requests yet',
+      noneText: 'As soon as tenants publish requests, they will appear here.',
+    },
+    pagination: {
+      label: 'Pages',
+      previous: 'Previous',
+      next: 'Next',
+      page: 'Page {page}',
     },
   },
   notFound: {
