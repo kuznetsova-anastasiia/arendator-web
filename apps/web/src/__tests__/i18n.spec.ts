@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { detectLocale } from '@/i18n'
+import { detectLocale, i18n, ukrainianPluralIndex } from '@/i18n'
 import en from '@/i18n/locales/en'
 import uk from '@/i18n/locales/uk'
 
@@ -43,5 +43,30 @@ describe('translations', () => {
       })
       expect(empty).toEqual([])
     }
+  })
+})
+
+describe('plurals', () => {
+  it('picks the Ukrainian form by the last digits', () => {
+    const forms = [1, 2, 5, 11, 21, 22, 25, 111].map((n) => ukrainianPluralIndex(n, 3))
+    expect(forms).toEqual([0, 1, 2, 2, 0, 1, 2, 2])
+  })
+
+  it('formats the number of found requests in both languages', () => {
+    const { t, locale } = i18n.global
+
+    locale.value = 'uk'
+    expect([1, 3, 5, 21].map((n) => t('feed.found', { n }, n))).toEqual([
+      'Знайдено 1 запит',
+      'Знайдено 3 запити',
+      'Знайдено 5 запитів',
+      'Знайдено 21 запит',
+    ])
+
+    locale.value = 'en'
+    expect([1, 3].map((n) => t('feed.found', { n }, n))).toEqual([
+      'Found 1 request',
+      'Found 3 requests',
+    ])
   })
 })
