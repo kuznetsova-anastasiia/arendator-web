@@ -9,6 +9,7 @@ A rental marketplace with reverse listings: tenants describe the apartment they 
 | [docs/profile.md](docs/profile.md) | Profile questionnaire, public profiles and photo processing |
 | [docs/listings.md](docs/listings.md) | Tenant requests: fields, statuses, limits and expiry |
 | [docs/feed.md](docs/feed.md) | Requests feed: filters, URL sync and pagination |
+| [docs/docker.md](docs/docker.md) | Production setup, Docker decisions and command cheat sheet |
 
 ## Stack
 
@@ -117,12 +118,14 @@ The API builds its own variables (`DATABASE_URL`, `SMTP_HOST`, `S3_ENDPOINT` and
 |---|---|---|
 | `deps` | shared | Installs dependencies from the lock file with `npm ci` |
 | `dev` | `docker-compose.yml` | Runs the dev server with hot reload |
+| `migrate` | `docker-compose.prod.yml`, API only | Applies Prisma migrations and exits |
 | `build` | production | Compiles the app |
+| `prod-deps` | production, API only | Installs runtime dependencies only |
 | `prod` | production | Minimal runtime image with only the compiled code |
 
 Dependency files are copied before the source code, so Docker reuses the cached `npm ci` layer until `package.json` or `package-lock.json` changes.
 
-**Production images.** The web production image is nginx serving static files (about 90 MB instead of about 700 MB for the dev image). The API production image contains only runtime dependencies and the compiled code, and runs as the non-root `node` user.
+**Production images.** The web production image is unprivileged nginx serving static files (83 MB instead of about 700 MB for the dev image). The API production image contains only runtime dependencies and the compiled code (590 MB, down from 915 MB), and runs as the non-root `node` user. See [docs/docker.md](docs/docker.md) for the production stack.
 
 **Hot reload.** In development the source folders are bind-mounted into the containers, so code changes on the host apply immediately. `node_modules` is kept in an anonymous volume so that packages installed for Linux inside the container are not overwritten by the host folder.
 
@@ -141,6 +144,15 @@ docker compose exec postgres psql -U arendator -c 'CREATE DATABASE "arendator_te
 ```
 
 **Object storage.** SeaweedFS is used for S3-compatible storage because MinIO no longer publishes free Docker images. Anonymous access is disabled, and credentials are passed through environment variables.
+
+## Production
+
+```bash
+cp .env.prod.example .env.prod
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --wait
+```
+
+Only nginx is published (http://localhost:8080), secrets are required, migrations run as a one-off job, containers are read-only and run as non-root users. Details: [docs/docker.md](docs/docker.md).
 
 ## Running without Docker
 
