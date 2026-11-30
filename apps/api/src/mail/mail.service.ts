@@ -18,10 +18,15 @@ export class MailService {
   private readonly appUrl: string;
 
   constructor(config: ConfigService<Env, true>) {
+    const user = config.get('SMTP_USER', { infer: true });
+
     this.transporter = createTransport({
       host: config.get('SMTP_HOST', { infer: true }),
       port: config.get('SMTP_PORT', { infer: true }),
-      secure: false,
+      secure: config.get('SMTP_SECURE', { infer: true }),
+      auth: user
+        ? { user, pass: config.get('SMTP_PASSWORD', { infer: true }) }
+        : undefined,
     });
     this.from = config.get('MAIL_FROM', { infer: true });
     this.appUrl = config.get('APP_URL', { infer: true });

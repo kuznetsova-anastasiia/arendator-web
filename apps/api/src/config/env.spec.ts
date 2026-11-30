@@ -21,6 +21,8 @@ describe('validateEnv', () => {
     expect(env.JWT_ACCESS_TTL_SECONDS).toBe(900);
     expect(env.REFRESH_TOKEN_TTL_DAYS).toBe(30);
     expect(env.COOKIE_SECURE).toBe(false);
+    expect(env.SMTP_SECURE).toBe(false);
+    expect(env.SMTP_USER).toBe('');
   });
 
   it('parses boolean strings', () => {
