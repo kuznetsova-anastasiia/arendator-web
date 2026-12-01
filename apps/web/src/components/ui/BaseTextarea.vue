@@ -50,6 +50,7 @@ const nearLimit = computed(() => length.value > props.maxlength * 0.9)
 <style scoped>
 .field {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
 }
 

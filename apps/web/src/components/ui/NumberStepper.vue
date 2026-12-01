@@ -69,6 +69,7 @@ function onInput(event: Event): void {
 <style scoped>
 .stepper {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
 }
 
