@@ -2,7 +2,6 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import type { Prisma } from '../src/generated/prisma/client.js';
-import { parseDateOnly } from '../src/users/age.js';
 import {
   createTestApp,
   resetDatabase,
@@ -32,7 +31,7 @@ const baseProfile = {
   birthDate: '1996-08-15',
   livingWith: 'alone',
   peopleCount: 1,
-  pets: 'none',
+  pets: [],
   smoking: 'non_smoker',
 };
 
@@ -81,7 +80,7 @@ describe('Feed (e2e)', () => {
         budgetMax: 15000,
         currency: 'UAH',
         rooms: ['one'],
-        moveInDate: new Date(Date.now() + 14 * DAY),
+        moveIn: 'within_month',
         rentTerm: 'year',
         expiresAt: new Date(Date.now() + 30 * DAY),
         ...data,
@@ -173,22 +172,19 @@ describe('Feed (e2e)', () => {
     ]);
   });
 
-  it('filters by rooms and move-in date', async () => {
+  it('filters by rooms and move-in period', async () => {
     const id = await tenant('tenant@example.com');
     await seed(id, 'studio soon', {
       rooms: ['studio'],
-      moveInDate: new Date(Date.now() + 3 * DAY),
+      moveIn: 'asap',
     });
     await seed(id, 'two later', {
       rooms: ['one', 'two'],
-      moveInDate: new Date(Date.now() + 60 * DAY),
+      moveIn: 'flexible',
     });
-    const inTenDays = new Date(Date.now() + 10 * DAY)
-      .toISOString()
-      .slice(0, 10);
 
     expect(names(await feed('?rooms=two,three'))).toEqual(['two later']);
-    expect(names(await feed(`?moveInBy=${inTenDays}`))).toEqual([
+    expect(names(await feed('?moveIn=asap,within_month'))).toEqual([
       'studio soon',
     ]);
   });
@@ -198,12 +194,12 @@ describe('Feed (e2e)', () => {
     const couple = await tenant('couple@example.com', {
       livingWith: 'partner',
       peopleCount: 2,
-      pets: 'dog',
+      pets: ['dog'],
     });
     const family = await tenant('family@example.com', {
       livingWith: 'children',
       peopleCount: 3,
-      pets: 'cat',
+      pets: ['cat', 'dog'],
     });
     await seed(single, 'single');
     await seed(couple, 'couple');
@@ -233,7 +229,7 @@ describe('Feed (e2e)', () => {
         budgetMax: 1000 * (index + 2),
         currency: 'UAH' as const,
         rooms: ['one' as const],
-        moveInDate: parseDateOnly('2027-01-15'),
+        moveIn: 'flexible' as const,
         rentTerm: 'year' as const,
         expiresAt: new Date(now + 30 * DAY),
         createdAt: new Date(now - index * 60_000),
@@ -285,7 +281,7 @@ describe('Feed (e2e)', () => {
     for (const query of [
       '?city=paris',
       '?rooms=castle',
-      '?moveInBy=2027-02-30',
+      '?moveIn=tomorrow',
       '?page=0',
       '?sort=random',
       '?currency=UAH&budgetMin=5000&budgetMax=1000',

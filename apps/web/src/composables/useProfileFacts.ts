@@ -1,11 +1,19 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { PublicProfile } from '@/api/types'
+import type { Pets, PublicProfile } from '@/api/types'
 
 export interface Fact {
   label: string
   value: string
+}
+
+export function petNames(
+  pets: Pets[],
+  comment: string | null,
+  t: (key: string) => string,
+): string[] {
+  return pets.map((pet) => (pet === 'other' && comment ? comment : t(`profile.pets.${pet}`)))
 }
 
 export function useProfileFacts(profile: MaybeRefOrGetter<PublicProfile | null | undefined>) {
@@ -30,7 +38,12 @@ export function useProfileFacts(profile: MaybeRefOrGetter<PublicProfile | null |
         { label: t('profile.public.people'), value: String(tenant.peopleCount) },
         {
           label: t('profile.public.pets'),
-          value: tenant.petsComment ?? t(`profile.pets.${tenant.pets}`),
+          value:
+            tenant.pets.length > 0
+              ? petNames(tenant.pets, tenant.petsComment, t)
+                  .map((pet, index) => (index === 0 ? pet : pet.toLowerCase()))
+                  .join(', ')
+              : t('profile.pets.none'),
         },
         { label: t('profile.public.smoking'), value: t(`profile.smoking.${tenant.smoking}`) },
         tenant.occupation

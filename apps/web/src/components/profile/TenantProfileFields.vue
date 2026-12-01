@@ -8,14 +8,15 @@ import {
   type LivingWith,
   OCCUPATIONS,
   type Occupation,
-  PETS,
-  type Pets,
+  PET_CHOICES,
+  type PetChoice,
   SMOKING,
   type Smoking,
 } from '@/api/types'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import ChipSelect from '@/components/ui/ChipSelect.vue'
+import MultiChipSelect from '@/components/ui/MultiChipSelect.vue'
 import NumberStepper from '@/components/ui/NumberStepper.vue'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { MAX_AGE, MIN_AGE, yearsAgo } from '@/utils/date'
@@ -38,7 +39,7 @@ const name = useField<string>('name', undefined, lazy)
 const birthDate = useField<string>('birthDate', undefined, lazy)
 const livingWith = useField<LivingWith | undefined>('livingWith')
 const peopleCount = useField<number>('peopleCount')
-const pets = useField<Pets | undefined>('pets')
+const pets = useField<PetChoice[]>('pets')
 const petsComment = useField<string>('petsComment', undefined, lazy)
 const smoking = useField<Smoking | undefined>('smoking')
 const occupation = useField<Occupation | undefined>('occupation')
@@ -50,7 +51,7 @@ const options = <T extends string>(values: readonly T[], prefix: string) =>
   computed(() => values.map((value) => ({ value, label: t(`${prefix}.${value}`) })))
 
 const livingWithOptions = options(LIVING_WITH, 'profile.livingWith')
-const petsOptions = options(PETS, 'profile.pets')
+const petsOptions = options(PET_CHOICES, 'profile.pets')
 const smokingOptions = options(SMOKING, 'profile.smoking')
 const occupationOptions = options(OCCUPATIONS, 'profile.occupation')
 
@@ -105,14 +106,16 @@ watch(
         :max="maxPeople"
         :error="fieldMessage(peopleCount.errorMessage.value)"
       />
-      <ChipSelect
+      <MultiChipSelect
         v-model="pets.value.value"
         :label="t('profile.fields.pets')"
+        :hint="t('profile.fields.petsHint')"
         :options="petsOptions"
+        exclusive="none"
         :error="fieldMessage(pets.errorMessage.value)"
       />
       <BaseInput
-        v-if="pets.value.value === 'other'"
+        v-if="pets.value.value?.includes('other')"
         v-model="petsComment.value.value"
         :label="t('profile.fields.petsComment')"
         :maxlength="PETS_COMMENT_MAX_LENGTH"

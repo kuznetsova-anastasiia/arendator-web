@@ -6,7 +6,7 @@ import { useDictionariesStore } from '@/stores/dictionaries'
 import { formatBudget } from '@/utils/format'
 
 export function useListingFormat() {
-  const { t, d, locale } = useI18n()
+  const { t, locale } = useI18n()
   const dictionaries = useDictionariesStore()
 
   function budget(listing: Pick<Listing, 'budgetMin' | 'budgetMax' | 'currency'>): string {
@@ -34,9 +34,9 @@ export function useListingFormat() {
     return listing.rooms.map((room) => t(`listings.roomsShort.${room}`)).join(', ')
   }
 
-  function date(value: string): string {
-    return d(new Date(`${value.slice(0, 10)}T00:00:00`), 'day')
+  function moveIn(listing: Pick<Listing, 'moveIn'>): string {
+    return t(`listings.moveIn.${listing.moveIn}`)
   }
 
-  return { budget, place, rooms, date }
+  return { budget, place, rooms, moveIn }
 }

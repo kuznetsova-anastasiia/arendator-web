@@ -26,7 +26,7 @@ const empty: Filters = {
   budgetMin: undefined,
   budgetMax: undefined,
   rooms: [],
-  moveInBy: undefined,
+  moveIn: [],
   pets: undefined,
   household: [],
   sort: undefined,

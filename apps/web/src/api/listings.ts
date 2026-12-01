@@ -5,6 +5,7 @@ import type {
   FeedPage,
   Listing,
   ListingDetails,
+  MoveInPeriod,
   RentTerm,
   RoomOption,
   Wish,
@@ -17,7 +18,7 @@ export interface ListingPayload {
   budgetMax: number
   currency: Currency
   rooms: RoomOption[]
-  moveInDate: string
+  moveIn: MoveInPeriod
   rentTerm: RentTerm
   wishes: Wish[]
   description?: string

@@ -11,7 +11,7 @@ A listing is a tenant's request: where, for how much and what kind of apartment 
 | `budgetMin`, `budgetMax` | 0–1,000,000, integer | `budgetMax` must not be less than `budgetMin` |
 | `currency` | `UAH`, `USD` | |
 | `rooms` | `studio`, `one`, `two`, `three`, `four_plus`, at least one | |
-| `moveInDate` | date from today up to one year ahead | Stored as `DATE` |
+| `moveIn` | `asap`, `within_month`, `in_1_3_months`, `flexible` | When the home is needed. A period instead of an exact date: tenants rarely know the day, and a date was read both as "from" and as "until" |
 | `rentTerm` | `month`, `half_year`, `year` | Minimum rental term |
 | `wishes` | `furniture`, `appliances`, `washing_machine`, `dishwasher`, `balcony`, `parking`, `near_metro`, `pets_allowed` | Optional |
 | `description` | up to 1000 characters | Optional |

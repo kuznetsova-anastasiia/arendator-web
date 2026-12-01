@@ -6,9 +6,8 @@ import { ErrorCode } from '../common/error-codes.js';
 import { type FieldError, validationFailed } from '../common/validation.js';
 import { districtsBelongTo } from '../dictionaries/cities.js';
 import type { Listing, Prisma } from '../generated/prisma/client.js';
-import { ListingStatus, Pets, Role } from '../generated/prisma/enums.js';
+import { ListingStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { parseDateOnly } from '../users/age.js';
 import {
   FEED_PAGE_SIZE,
   type FeedQueryDto,
@@ -277,7 +276,7 @@ export class ListingsService {
     const profile: Prisma.TenantProfileWhereInput = {};
 
     if (query.pets) {
-      profile.pets = query.pets === 'with' ? { not: Pets.none } : Pets.none;
+      profile.pets = { isEmpty: query.pets === 'without' };
     }
 
     if (query.household?.length) {
@@ -306,9 +305,7 @@ export class ListingsService {
       budgetMin:
         query.budgetMax !== undefined ? { lte: query.budgetMax } : undefined,
       rooms: query.rooms?.length ? { hasSome: query.rooms } : undefined,
-      moveInDate: query.moveInBy
-        ? { lte: parseDateOnly(query.moveInBy) }
-        : undefined,
+      moveIn: query.moveIn?.length ? { in: query.moveIn } : undefined,
       AND: conditions,
     };
   }
@@ -335,7 +332,7 @@ export class ListingsService {
       budgetMax: dto.budgetMax,
       currency: dto.currency,
       rooms: dto.rooms,
-      moveInDate: parseDateOnly(dto.moveInDate),
+      moveIn: dto.moveIn,
       rentTerm: dto.rentTerm,
       wishes: dto.wishes ?? [],
       description: dto.description ?? null,

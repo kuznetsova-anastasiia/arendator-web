@@ -28,8 +28,8 @@ export class TenantProfileView {
   @ApiProperty()
   peopleCount: number;
 
-  @ApiProperty({ enum: Pets })
-  pets: Pets;
+  @ApiProperty({ enum: Pets, isArray: true })
+  pets: Pets[];
 
   @ApiPropertyOptional({ type: String, nullable: true })
   petsComment: string | null;
@@ -79,8 +79,8 @@ export class PublicTenantView {
   @ApiProperty()
   peopleCount: number;
 
-  @ApiProperty({ enum: Pets })
-  pets: Pets;
+  @ApiProperty({ enum: Pets, isArray: true })
+  pets: Pets[];
 
   @ApiPropertyOptional({ type: String, nullable: true })
   petsComment: string | null;

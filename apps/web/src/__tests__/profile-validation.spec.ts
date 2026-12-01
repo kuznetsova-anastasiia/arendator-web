@@ -13,7 +13,7 @@ const tenant = {
   birthDate: '1996-08-15',
   livingWith: 'partner',
   peopleCount: 2,
-  pets: 'none',
+  pets: ['none'],
   petsComment: '',
   smoking: 'non_smoker',
   occupation: undefined,
@@ -70,9 +70,26 @@ describe('tenant profile schema', () => {
   })
 
   it('requires a comment for other pets', () => {
-    expect(issues(tenantProfileSchema.safeParse({ ...tenant, pets: 'other' }))).toEqual({
+    expect(issues(tenantProfileSchema.safeParse({ ...tenant, pets: ['cat', 'other'] }))).toEqual({
       petsComment: 'validation.petsComment',
     })
+  })
+
+  it('requires an answer about pets and keeps “none” alone', () => {
+    expect(issues(tenantProfileSchema.safeParse({ ...tenant, pets: [] }))).toEqual({
+      pets: 'validation.choose',
+    })
+    expect(issues(tenantProfileSchema.safeParse({ ...tenant, pets: ['none', 'cat'] }))).toEqual({
+      pets: 'validation.petsNone',
+    })
+  })
+
+  it('sends several pets and an empty list for no pets', () => {
+    const several = tenantProfileSchema.parse({ ...tenant, pets: ['cat', 'dog'] })
+    const none = tenantProfileSchema.parse(tenant)
+
+    expect(toTenantPayload(several).pets).toEqual(['cat', 'dog'])
+    expect(toTenantPayload(none).pets).toEqual([])
   })
 
   it('asks to choose options that were skipped', () => {
@@ -85,7 +102,7 @@ describe('tenant profile schema', () => {
   })
 
   it('drops the pet comment unless the pet is other', () => {
-    const parsed = tenantProfileSchema.parse({ ...tenant, pets: 'cat', petsComment: 'Мурчик' })
+    const parsed = tenantProfileSchema.parse({ ...tenant, pets: ['cat'], petsComment: 'Мурчик' })
 
     expect(toTenantPayload(parsed).petsComment).toBeUndefined()
     expect(toTenantPayload(parsed).about).toBeUndefined()

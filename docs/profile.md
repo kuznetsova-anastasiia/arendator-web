@@ -24,12 +24,15 @@ Rules on top of field types:
 |---|---|
 | Age from 18 to 100, and the date must exist (no 30 February) | `birthDate: isAdultBirthDate` |
 | Living alone means exactly 1 person; with a partner, children or friends means at least 2 | `peopleCount: matchesLivingWith` |
-| `pets: other` requires a comment | `petsComment: isNotEmpty` |
+| `pets` is a list of `cat`, `dog`, `other` without repeats, an empty list means no pets | `pets: isEnum`, `pets: arrayUnique` |
+| `other` among the pets requires a comment | `petsComment: isNotEmpty` |
 | Phone is normalized (spaces, dashes and brackets removed) and must have 10–15 digits | `phone: matches` |
 | Tenant fields are rejected for agents and the reverse | `<field>: whitelistValidation` |
 | Agency and experience are stored for realtors only and ignored for owners | — |
 
 The frontend repeats these rules in `validation/profile.ts` to show errors before sending, and the backend stays the source of truth.
+
+In the questionnaire pets are chips with several choice and a separate "None" chip. "None" is exclusive: choosing it clears the pets, choosing a pet clears "None" (`MultiChipSelect` with the `exclusive` prop). One of the chips must be chosen, so an empty answer is not mistaken for "no pets". The form sends "None" as an empty list.
 
 ## Views
 

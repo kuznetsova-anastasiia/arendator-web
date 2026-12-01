@@ -64,7 +64,7 @@ A multi-step form shown after the email is confirmed. It can be skipped; the cab
 | Date of birth (shown on the site as an age range) | date | yes |
 | Living with | alone / partner / with children / with friends | yes |
 | Number of people | number | yes |
-| Pets | none / cat / dog / other + comment | yes |
+| Pets | none, or one or more of cat / dog / other + comment | yes |
 | Smoking | non-smoker / smokes on the balcony / smoker | yes |
 | Occupation | employed / student / freelance / other | no |
 | About | text up to 500 characters | no |
@@ -80,7 +80,7 @@ Fields:
 - city (one) and districts (several, none means any district). Cities in the MVP: Kyiv, Lviv, Odesa with their administrative districts;
 - budget range and currency (UAH or USD);
 - rooms: studio / 1 / 2 / 3 / 4+ (multiple choice);
-- preferred move-in date;
+- when the home is needed: as soon as possible / within a month / in 1–3 months / flexible;
 - rental term: from 1 month / from 6 months / from 1 year;
 - wish chips: furniture, appliances, washing machine, dishwasher, balcony, parking, near metro, pets allowed;
 - description: free text up to 1000 characters.
@@ -174,7 +174,7 @@ User
 
 TenantProfile
   userId, name, birthDate, livingWith, peopleCount,
-  pets, petsComment, smoking, occupation, about
+  pets[], petsComment, smoking, occupation, about
 
 AgentProfile
   userId, name, phone, agency, experienceYears, about
@@ -185,7 +185,7 @@ UserSettings
 
 Listing
   id, tenantId, city, districts[], budgetMin, budgetMax, currency,
-  rooms[], moveInDate, rentTerm, wishes[], description,
+  rooms[], moveIn, rentTerm, wishes[], description,
   status (active | paused | expired | closed), expiresAt, closedAt, createdAt
 
 Response

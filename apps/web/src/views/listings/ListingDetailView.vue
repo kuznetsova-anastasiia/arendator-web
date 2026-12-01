@@ -91,8 +91,8 @@ function back(): void {
               <dd>{{ listing.rooms.map((room) => t(`listings.rooms.${room}`)).join(', ') }}</dd>
             </div>
             <div>
-              <dt>{{ t('listings.fields.moveInDate') }}</dt>
-              <dd>{{ format.date(listing.moveInDate) }}</dd>
+              <dt>{{ t('listings.fields.moveIn') }}</dt>
+              <dd>{{ format.moveIn(listing) }}</dd>
             </div>
             <div>
               <dt>{{ t('listings.fields.rentTerm') }}</dt>

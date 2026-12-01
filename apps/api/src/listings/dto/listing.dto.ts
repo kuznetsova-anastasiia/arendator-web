@@ -13,63 +13,25 @@ import {
   Max,
   MaxLength,
   Min,
-  registerDecorator,
-  type ValidationOptions,
 } from 'class-validator';
 
 import { CITIES } from '../../dictionaries/cities.js';
 import {
   Currency,
+  MoveInPeriod,
   RentTerm,
   RoomOption,
   Wish,
 } from '../../generated/prisma/enums.js';
-import { formatDateOnly, parseDateOnly } from '../../users/age.js';
 
 export const MAX_BUDGET = 1_000_000;
 export const MAX_DISTRICTS = 10;
 export const DESCRIPTION_MAX_LENGTH = 1000;
-export const MAX_MOVE_IN_DAYS = 365;
 
 const emptyToUndefined = ({ value }: { value: unknown }) => {
   const trimmed = typeof value === 'string' ? value.trim() : value;
   return trimmed === '' || trimmed === null ? undefined : trimmed;
 };
-
-export function isDateOnly(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-
-  const date = parseDateOnly(value);
-  return !Number.isNaN(date.getTime()) && formatDateOnly(date) === value;
-}
-
-export function isMoveInDate(
-  value: unknown,
-  today: Date = new Date(),
-): boolean {
-  if (!isDateOnly(value)) {
-    return false;
-  }
-
-  const date = parseDateOnly(value);
-  const start = parseDateOnly(formatDateOnly(today));
-  const end = new Date(start.getTime() + MAX_MOVE_IN_DAYS * 24 * 60 * 60_000);
-  return date >= start && date <= end;
-}
-
-function IsMoveInDate(options?: ValidationOptions): PropertyDecorator {
-  return (target, propertyName) => {
-    registerDecorator({
-      name: 'isMoveInDate',
-      target: target.constructor,
-      propertyName: propertyName as string,
-      options,
-      validator: { validate: (value: unknown) => isMoveInDate(value) },
-    });
-  };
-}
 
 export class ListingDto {
   @ApiProperty({ enum: CITIES.map((city) => city.key), example: 'kyiv' })
@@ -113,11 +75,11 @@ export class ListingDto {
   rooms: RoomOption[];
 
   @ApiProperty({
-    format: 'date',
-    description: 'From today up to one year ahead',
+    enum: MoveInPeriod,
+    description: 'When the tenant needs the apartment',
   })
-  @IsMoveInDate()
-  moveInDate: string;
+  @IsEnum(MoveInPeriod)
+  moveIn: MoveInPeriod;
 
   @ApiProperty({ enum: RentTerm })
   @IsEnum(RentTerm)

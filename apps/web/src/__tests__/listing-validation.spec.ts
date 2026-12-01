@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { toDateOnly } from '@/utils/date'
-import {
-  isMoveInDate,
-  listingInitialValues,
-  listingSchema,
-  toListingPayload,
-} from '@/validation/listing'
-
-const inDays = (days: number) => toDateOnly(new Date(Date.now() + days * 24 * 60 * 60_000))
+import { listingInitialValues, listingSchema, toListingPayload } from '@/validation/listing'
 
 const values = {
   city: 'kyiv',
@@ -17,7 +9,7 @@ const values = {
   budgetMax: '22000',
   currency: 'UAH',
   rooms: ['one'],
-  moveInDate: inDays(10),
+  moveIn: 'within_month',
   rentTerm: 'year',
   wishes: ['balcony'],
   description: '  ',
@@ -32,21 +24,6 @@ function issues(result: ParseResult) {
     (result.error?.issues ?? []).map((issue) => [issue.path.join('.'), issue.message]),
   )
 }
-
-describe('isMoveInDate', () => {
-  const today = new Date('2026-11-30T12:00:00Z')
-
-  it('accepts dates from today to one year ahead', () => {
-    expect(isMoveInDate('2026-11-30', today)).toBe(true)
-    expect(isMoveInDate('2027-11-30', today)).toBe(true)
-  })
-
-  it('rejects past, far and impossible dates', () => {
-    expect(isMoveInDate('2026-11-29', today)).toBe(false)
-    expect(isMoveInDate('2027-12-01', today)).toBe(false)
-    expect(isMoveInDate('2027-02-30', today)).toBe(false)
-  })
-})
 
 describe('listing schema', () => {
   it('parses numbers with spaces and trims the description', () => {
@@ -70,10 +47,14 @@ describe('listing schema', () => {
     ).toEqual({ budgetMax: 'validation.budgetRange' })
   })
 
-  it('rejects a move-in date in the past', () => {
-    expect(issues(listingSchema.safeParse({ ...values, moveInDate: inDays(-1) }))).toEqual({
-      moveInDate: 'validation.moveInDate',
+  it('requires a move-in period from the list', () => {
+    expect(issues(listingSchema.safeParse({ ...values, moveIn: undefined }))).toEqual({
+      moveIn: 'validation.choose',
     })
+    expect(issues(listingSchema.safeParse({ ...values, moveIn: 'tomorrow' }))).toEqual({
+      moveIn: 'validation.choose',
+    })
+    expect(toListingPayload(listingSchema.parse(values)).moveIn).toBe('within_month')
   })
 
   it('rejects unknown currencies and budgets over the limit', () => {
@@ -106,7 +87,7 @@ describe('listing initial values', () => {
       budgetMax: 700,
       currency: 'USD' as const,
       rooms: ['one' as const],
-      moveInDate: inDays(5),
+      moveIn: 'asap' as const,
       rentTerm: 'year' as const,
       wishes: [],
       description: null,
@@ -116,7 +97,12 @@ describe('listing initial values', () => {
     }
     const initial = listingInitialValues(listing)
 
-    expect(initial).toMatchObject({ budgetMin: '500', budgetMax: '700', description: '' })
+    expect(initial).toMatchObject({
+      budgetMin: '500',
+      budgetMax: '700',
+      moveIn: 'asap',
+      description: '',
+    })
     expect(initial.districts).not.toBe(listing.districts)
   })
 })

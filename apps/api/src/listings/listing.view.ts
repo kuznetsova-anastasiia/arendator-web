@@ -4,11 +4,11 @@ import type { Listing } from '../generated/prisma/client.js';
 import {
   Currency,
   ListingStatus,
+  MoveInPeriod,
   RentTerm,
   RoomOption,
   Wish,
 } from '../generated/prisma/enums.js';
-import { formatDateOnly } from '../users/age.js';
 import {
   PublicProfileView,
   toPublicProfileView,
@@ -37,8 +37,8 @@ export class ListingView {
   @ApiProperty({ enum: RoomOption, isArray: true })
   rooms: RoomOption[];
 
-  @ApiProperty({ format: 'date' })
-  moveInDate: string;
+  @ApiProperty({ enum: MoveInPeriod })
+  moveIn: MoveInPeriod;
 
   @ApiProperty({ enum: RentTerm })
   rentTerm: RentTerm;
@@ -95,7 +95,7 @@ export function toListingView(listing: Listing): ListingView {
     budgetMax: listing.budgetMax,
     currency: listing.currency,
     rooms: listing.rooms,
-    moveInDate: formatDateOnly(listing.moveInDate),
+    moveIn: listing.moveIn,
     rentTerm: listing.rentTerm,
     wishes: listing.wishes,
     description: listing.description,

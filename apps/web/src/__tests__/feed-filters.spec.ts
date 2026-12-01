@@ -23,7 +23,7 @@ function filters(overrides: Partial<FeedFilters> = {}): FeedFilters {
     budgetMin: undefined,
     budgetMax: undefined,
     rooms: [],
-    moveInBy: undefined,
+    moveIn: [],
     pets: undefined,
     household: [],
     sort: undefined,

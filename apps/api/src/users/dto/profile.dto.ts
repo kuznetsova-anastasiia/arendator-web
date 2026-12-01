@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -98,13 +100,22 @@ export class TenantProfileDto {
   @Max(MAX_PEOPLE)
   peopleCount: number;
 
-  @ApiProperty({ enum: Pets })
-  @IsEnum(Pets)
-  pets: Pets;
+  @ApiProperty({
+    enum: Pets,
+    isArray: true,
+    description: 'Empty means no pets',
+  })
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(Pets, { each: true })
+  pets: Pets[];
 
   @ApiPropertyOptional({ maxLength: PETS_COMMENT_MAX_LENGTH })
   @Transform(emptyToUndefined)
-  @ValidateIf((dto: TenantProfileDto) => dto.pets === Pets.other)
+  @ValidateIf(
+    (dto: TenantProfileDto) =>
+      Array.isArray(dto.pets) && dto.pets.includes(Pets.other),
+  )
   @IsString()
   @IsNotEmpty()
   @MaxLength(PETS_COMMENT_MAX_LENGTH)

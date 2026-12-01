@@ -3,14 +3,15 @@ import { useId } from 'vue'
 
 import type { ChipOption } from './ChipSelect.vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label: string
     options: ChipOption<T>[]
     error?: string
     hint?: string
+    exclusive?: T
   }>(),
-  { error: undefined, hint: undefined },
+  { error: undefined, hint: undefined, exclusive: undefined },
 )
 
 const model = defineModel<T[]>({ default: () => [] })
@@ -18,7 +19,14 @@ const id = useId()
 
 function toggle(value: T, checked: boolean): void {
   const current = model.value ?? []
-  model.value = checked ? [...current, value] : current.filter((item) => item !== value)
+
+  if (!checked) {
+    model.value = current.filter((item) => item !== value)
+  } else if (value === props.exclusive) {
+    model.value = [value]
+  } else {
+    model.value = [...current.filter((item) => item !== props.exclusive), value]
+  }
 }
 </script>
 

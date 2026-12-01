@@ -14,7 +14,7 @@ const tenantProfile = {
   birthDate: '1998-04-21',
   livingWith: 'partner',
   peopleCount: 2,
-  pets: 'cat',
+  pets: ['cat'],
   smoking: 'non_smoker',
   occupation: 'employed',
   about: 'Шукаємо тиху квартиру поруч з метро.',
@@ -89,7 +89,7 @@ describe('Profiles (e2e)', () => {
         birthDate: '1998-04-21',
         livingWith: 'partner',
         peopleCount: 2,
-        pets: 'cat',
+        pets: ['cat'],
         petsComment: null,
         smoking: 'non_smoker',
         occupation: 'employed',
@@ -105,7 +105,7 @@ describe('Profiles (e2e)', () => {
         ...tenantProfile,
         livingWith: 'alone',
         peopleCount: 1,
-        pets: 'other',
+        pets: ['dog', 'other'],
         petsComment: 'Папуга',
         about: '',
       }).expect(200);
@@ -113,6 +113,7 @@ describe('Profiles (e2e)', () => {
       expect(response.body.tenantProfile).toMatchObject({
         livingWith: 'alone',
         peopleCount: 1,
+        pets: ['dog', 'other'],
         petsComment: 'Папуга',
         about: null,
       });
@@ -162,10 +163,28 @@ describe('Profiles (e2e)', () => {
       const { token } = await signUp(ctx, 'tenant@example.com', 'tenant');
       const response = await saveProfile(token, {
         ...tenantProfile,
-        pets: 'other',
+        pets: ['cat', 'other'],
       }).expect(400);
 
       expect(response.body.details[0].field).toBe('petsComment');
+    });
+
+    it('accepts no pets and rejects unknown or repeated ones', async () => {
+      const { token } = await signUp(ctx, 'tenant@example.com', 'tenant');
+      const response = await saveProfile(token, {
+        ...tenantProfile,
+        pets: [],
+        petsComment: 'Не потрібен',
+      }).expect(200);
+
+      expect(response.body.tenantProfile).toMatchObject({
+        pets: [],
+        petsComment: null,
+      });
+
+      for (const pets of [['none'], ['cat', 'cat'], 'cat']) {
+        await saveProfile(token, { ...tenantProfile, pets }).expect(400);
+      }
     });
 
     it('rejects agent fields for tenants', async () => {

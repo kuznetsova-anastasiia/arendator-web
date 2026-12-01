@@ -25,7 +25,7 @@ function listing(id: string, status: ListingStatus): Listing {
     budgetMax: 15000,
     currency: 'UAH',
     rooms: ['one'],
-    moveInDate: '2026-12-20',
+    moveIn: 'within_month',
     rentTerm: 'year',
     wishes: [],
     description: null,

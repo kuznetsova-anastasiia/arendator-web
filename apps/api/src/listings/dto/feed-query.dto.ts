@@ -10,17 +10,16 @@ import {
   IsString,
   Max,
   Min,
-  registerDecorator,
-  type ValidationOptions,
 } from 'class-validator';
 
 import { CITIES } from '../../dictionaries/cities.js';
 import {
   Currency,
   LivingWith,
+  MoveInPeriod,
   RoomOption,
 } from '../../generated/prisma/enums.js';
-import { isDateOnly, MAX_BUDGET, MAX_DISTRICTS } from './listing.dto.js';
+import { MAX_BUDGET, MAX_DISTRICTS } from './listing.dto.js';
 
 export const FEED_PAGE_SIZE = 20;
 export const MAX_FEED_PAGE = 500;
@@ -47,18 +46,6 @@ const toList = ({ value }: { value: unknown }): unknown => {
     ),
   ];
 };
-
-function IsDateOnly(options?: ValidationOptions): PropertyDecorator {
-  return (target, propertyName) => {
-    registerDecorator({
-      name: 'isDateOnly',
-      target: target.constructor,
-      propertyName: propertyName as string,
-      options,
-      validator: { validate: (value: unknown) => isDateOnly(value) },
-    });
-  };
-}
 
 export class FeedQueryDto {
   @ApiPropertyOptional({ enum: CITIES.map((city) => city.key) })
@@ -110,13 +97,12 @@ export class FeedQueryDto {
   @IsEnum(RoomOption, { each: true })
   rooms?: RoomOption[];
 
-  @ApiPropertyOptional({
-    format: 'date',
-    description: 'Tenants who want to move in on this date or earlier',
-  })
+  @ApiPropertyOptional({ type: String, example: 'asap,within_month' })
   @IsOptional()
-  @IsDateOnly()
-  moveInBy?: string;
+  @Transform(toList)
+  @IsArray()
+  @IsEnum(MoveInPeriod, { each: true })
+  moveIn?: MoveInPeriod[];
 
   @ApiPropertyOptional({ enum: PETS_FILTERS })
   @IsOptional()

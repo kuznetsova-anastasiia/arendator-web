@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { PublicProfile } from '@/api/types'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
+import { petNames } from '@/composables/useProfileFacts'
 
 const props = defineProps<{ profile: PublicProfile }>()
 
@@ -19,9 +20,17 @@ const facts = computed(() => {
   return [
     t(`profile.livingWith.${tenant.livingWith}`),
     t('feed.people', { n: tenant.peopleCount }, tenant.peopleCount),
-    tenant.pets === 'none'
+    tenant.pets.length === 0
       ? t('feed.noPets')
-      : t('feed.withPet', { pet: t(`profile.pets.${tenant.pets}`).toLowerCase() }),
+      : t(
+          'feed.withPets',
+          {
+            pets: petNames(tenant.pets, tenant.petsComment, t)
+              .map((name) => name.toLowerCase())
+              .join(', '),
+          },
+          tenant.pets.length,
+        ),
   ].join(' · ')
 })
 </script>

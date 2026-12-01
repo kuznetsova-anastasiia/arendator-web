@@ -15,12 +15,14 @@ export interface User {
 }
 
 export const LIVING_WITH = ['alone', 'partner', 'children', 'friends'] as const
-export const PETS = ['none', 'cat', 'dog', 'other'] as const
+export const PETS = ['cat', 'dog', 'other'] as const
+export const PET_CHOICES = ['none', ...PETS] as const
 export const SMOKING = ['non_smoker', 'balcony', 'smoker'] as const
 export const OCCUPATIONS = ['employed', 'student', 'freelance', 'other'] as const
 
 export type LivingWith = (typeof LIVING_WITH)[number]
 export type Pets = (typeof PETS)[number]
+export type PetChoice = (typeof PET_CHOICES)[number]
 export type Smoking = (typeof SMOKING)[number]
 export type Occupation = (typeof OCCUPATIONS)[number]
 
@@ -29,7 +31,7 @@ export interface TenantProfile {
   birthDate: string
   livingWith: LivingWith
   peopleCount: number
-  pets: Pets
+  pets: Pets[]
   petsComment: string | null
   smoking: Smoking
   occupation: Occupation | null
@@ -59,7 +61,7 @@ export interface PublicProfile {
     ageRange: string | null
     livingWith: LivingWith
     peopleCount: number
-    pets: Pets
+    pets: Pets[]
     petsComment: string | null
     smoking: Smoking
     occupation: Occupation | null
@@ -76,6 +78,7 @@ export const LISTING_STATUSES = ['active', 'paused', 'expired', 'closed'] as con
 export const CURRENCIES = ['UAH', 'USD'] as const
 export const ROOM_OPTIONS = ['studio', 'one', 'two', 'three', 'four_plus'] as const
 export const RENT_TERMS = ['month', 'half_year', 'year'] as const
+export const MOVE_IN_PERIODS = ['asap', 'within_month', 'in_1_3_months', 'flexible'] as const
 export const WISHES = [
   'furniture',
   'appliances',
@@ -91,6 +94,7 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number]
 export type Currency = (typeof CURRENCIES)[number]
 export type RoomOption = (typeof ROOM_OPTIONS)[number]
 export type RentTerm = (typeof RENT_TERMS)[number]
+export type MoveInPeriod = (typeof MOVE_IN_PERIODS)[number]
 export type Wish = (typeof WISHES)[number]
 
 export interface Listing {
@@ -101,7 +105,7 @@ export interface Listing {
   budgetMax: number
   currency: Currency
   rooms: RoomOption[]
-  moveInDate: string
+  moveIn: MoveInPeriod
   rentTerm: RentTerm
   wishes: Wish[]
   description: string | null

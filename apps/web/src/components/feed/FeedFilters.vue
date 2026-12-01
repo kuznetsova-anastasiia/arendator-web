@@ -7,19 +7,19 @@ import {
   type Currency,
   LIVING_WITH,
   type LivingWith,
+  MOVE_IN_PERIODS,
+  type MoveInPeriod,
   PETS_FILTERS,
   type PetsFilter,
   ROOM_OPTIONS,
   type RoomOption,
 } from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import BaseInput from '@/components/ui/BaseInput.vue'
 import BudgetRange from '@/components/ui/BudgetRange.vue'
 import ChipSelect from '@/components/ui/ChipSelect.vue'
 import MultiChipSelect from '@/components/ui/MultiChipSelect.vue'
 import type { FeedFilters } from '@/composables/useFeedFilters'
 import { currentLocale } from '@/i18n'
-import { toDateOnly } from '@/utils/date'
 
 const BUDGET_DEBOUNCE_MS = 400
 
@@ -35,7 +35,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const today = toDateOnly(new Date())
 
 const cityOptions = computed(() =>
   props.cities.map((city) => ({ value: city.key, label: city.name[currentLocale()] })),
@@ -49,6 +48,10 @@ const districtOptions = computed(() =>
 
 const roomOptions = computed(() =>
   ROOM_OPTIONS.map((room) => ({ value: room, label: t(`listings.rooms.${room}`) })),
+)
+
+const moveInOptions = computed(() =>
+  MOVE_IN_PERIODS.map((value) => ({ value, label: t(`listings.moveIn.${value}`) })),
 )
 
 const petsOptions = computed(() =>
@@ -168,12 +171,11 @@ function reset(): void {
       @update:model-value="emit('update', { rooms: $event as RoomOption[] })"
     />
 
-    <BaseInput
-      :model-value="filters.moveInBy ?? ''"
-      type="date"
-      :label="t('feed.fields.moveInBy')"
-      :min="today"
-      @update:model-value="emit('update', { moveInBy: $event || undefined })"
+    <MultiChipSelect
+      :model-value="filters.moveIn"
+      :label="t('feed.fields.moveIn')"
+      :options="moveInOptions"
+      @update:model-value="emit('update', { moveIn: $event as MoveInPeriod[] })"
     />
 
     <ChipSelect

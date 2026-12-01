@@ -1,7 +1,15 @@
 import { z } from 'zod'
 
 import type { AgentProfilePayload, TenantProfilePayload } from '@/api/profile'
-import { LIVING_WITH, OCCUPATIONS, PETS, type Me, type Role, SMOKING } from '@/api/types'
+import {
+  LIVING_WITH,
+  OCCUPATIONS,
+  PET_CHOICES,
+  type Me,
+  type Pets,
+  type Role,
+  SMOKING,
+} from '@/api/types'
 import { ageOn, isRealDate, MAX_AGE, MIN_AGE } from '@/utils/date'
 
 export const NAME_MIN_LENGTH = 2
@@ -66,7 +74,9 @@ export const tenantProfileSchema = z
       .int()
       .min(1, { message: 'validation.required' })
       .max(MAX_PEOPLE, { message: 'validation.peopleMax' }),
-    pets: choice(PETS),
+    pets: z
+      .array(z.enum(PET_CHOICES), { message: 'validation.choose' })
+      .min(1, { message: 'validation.choose' }),
     petsComment: optionalText(PETS_COMMENT_MAX_LENGTH),
     smoking: choice(SMOKING),
     occupation: z.preprocess(emptyToUndefined, z.enum(OCCUPATIONS).optional()),
@@ -79,7 +89,11 @@ export const tenantProfileSchema = z
       ctx.addIssue({ code: 'custom', path: ['peopleCount'], message: 'validation.peopleMatch' })
     }
 
-    if (values.pets === 'other' && !values.petsComment) {
+    if (values.pets.includes('none') && values.pets.length > 1) {
+      ctx.addIssue({ code: 'custom', path: ['pets'], message: 'validation.petsNone' })
+    }
+
+    if (values.pets.includes('other') && !values.petsComment) {
       ctx.addIssue({ code: 'custom', path: ['petsComment'], message: 'validation.petsComment' })
     }
   })
@@ -118,8 +132,8 @@ export function toTenantPayload(values: TenantProfileOutput): TenantProfilePaylo
     birthDate: values.birthDate,
     livingWith: values.livingWith,
     peopleCount: values.peopleCount,
-    pets: values.pets,
-    petsComment: values.pets === 'other' ? text(values.petsComment) : undefined,
+    pets: values.pets.filter((pet): pet is Pets => pet !== 'none'),
+    petsComment: values.pets.includes('other') ? text(values.petsComment) : undefined,
     smoking: values.smoking,
     occupation: values.occupation,
     about: text(values.about),
@@ -142,11 +156,12 @@ export function tenantInitialValues(me: Me | null): Partial<TenantProfileValues>
   const profile = me?.tenantProfile
 
   if (!profile) {
-    return { name: '', birthDate: '', peopleCount: 1, petsComment: '', about: '' }
+    return { name: '', birthDate: '', peopleCount: 1, pets: [], petsComment: '', about: '' }
   }
 
   return {
     ...profile,
+    pets: profile.pets.length > 0 ? [...profile.pets] : ['none'],
     petsComment: profile.petsComment ?? '',
     occupation: profile.occupation ?? undefined,
     about: profile.about ?? '',

@@ -125,7 +125,7 @@ export class UsersService {
       livingWith: dto.livingWith,
       peopleCount: dto.peopleCount,
       pets: dto.pets,
-      petsComment: dto.pets === Pets.other ? dto.petsComment : null,
+      petsComment: dto.pets.includes(Pets.other) ? dto.petsComment : null,
       smoking: dto.smoking,
       occupation: dto.occupation ?? null,
       about: dto.about ?? null,

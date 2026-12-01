@@ -13,8 +13,8 @@ Realtors and owners browse active tenant requests on `/feed`. Tenants have no ac
 | `currency` | `UAH` | Required with a budget filter. Listings in another currency are excluded, amounts are not converted |
 | `budgetMin`, `budgetMax` | `15000` | The tenant's range overlaps the selected one: `listing.budgetMax >= budgetMin` and `listing.budgetMin <= budgetMax` |
 | `rooms` | `one,two` | The tenant accepts at least one of the options |
-| `moveInBy` | `2027-01-15` | The tenant wants to move in on this date or earlier |
-| `pets` | `with`, `without` | From the tenant profile |
+| `moveIn` | `asap,within_month` | The tenant needs the home in one of the periods |
+| `pets` | `with`, `without` | From the tenant profile: at least one pet, or none |
 | `household` | `alone,partner` | From the tenant profile: `alone`, `partner`, `children`, `friends` |
 | `sort` | `newest` | `newest` (default), `budget_asc` by `budgetMin`, `budget_desc` by `budgetMax` |
 | `page` | `2` | 20 listings per page |
@@ -54,7 +54,7 @@ The URL is the single source of truth. The page does not keep its own copy of th
 - a reload keeps the filters;
 - the back button after opening a listing returns to the same filters and page.
 
-Each filter field knows how to `parse` its value from the query and how to `serialize` it back. Values that cannot be parsed (`?rooms=castle`, `?moveInBy=2027-02-30`) are ignored instead of breaking the page. Changing a filter removes `page` from the query, so the user starts from the first page of the new results.
+Each filter field knows how to `parse` its value from the query and how to `serialize` it back. Values that cannot be parsed (`?rooms=castle`, `?moveIn=tomorrow`) are ignored instead of breaking the page. Changing a filter removes `page` from the query, so the user starts from the first page of the new results.
 
 Filters use `router.replace`, so they do not fill the browser history. Pages use `router.push`, so the back button returns to the previous page. The router keeps the scroll position when only filters change and scrolls to the top when the page changes.
 

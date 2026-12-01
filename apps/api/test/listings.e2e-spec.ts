@@ -1,7 +1,6 @@
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
-import { formatDateOnly } from '../src/users/age.js';
 import { ListingsService } from '../src/listings/listings.service.js';
 import {
   createTestApp,
@@ -10,10 +9,6 @@ import {
   type TestContext,
 } from './utils.js';
 
-function daysFromNow(days: number): string {
-  return formatDateOnly(new Date(Date.now() + days * 24 * 60 * 60_000));
-}
-
 const listing = {
   city: 'kyiv',
   districts: ['pecherskyi', 'podilskyi'],
@@ -21,7 +16,7 @@ const listing = {
   budgetMax: 22000,
   currency: 'UAH',
   rooms: ['one', 'two'],
-  moveInDate: daysFromNow(14),
+  moveIn: 'within_month',
   rentTerm: 'year',
   wishes: ['furniture', 'balcony'],
   description: ' Тиха квартира поруч з метро. ',
@@ -32,7 +27,7 @@ const tenantProfile = {
   birthDate: '1996-08-15',
   livingWith: 'partner',
   peopleCount: 2,
-  pets: 'cat',
+  pets: ['cat'],
   smoking: 'non_smoker',
 };
 
@@ -112,7 +107,7 @@ describe('Listings (e2e)', () => {
         budgetMin: 15000,
         budgetMax: 22000,
         rooms: ['one', 'two'],
-        moveInDate: listing.moveInDate,
+        moveIn: 'within_month',
         wishes: ['furniture', 'balcony'],
         description: 'Тиха квартира поруч з метро.',
         status: 'active',
@@ -142,7 +137,7 @@ describe('Listings (e2e)', () => {
         city: 'kharkiv',
         currency: 'EUR',
         rooms: [],
-        moveInDate: daysFromNow(-1),
+        moveIn: 'tomorrow',
       }).expect(400);
 
       expect(response.body.details).toEqual(
@@ -150,16 +145,8 @@ describe('Listings (e2e)', () => {
           { field: 'city', rules: ['isIn'] },
           { field: 'currency', rules: ['isEnum'] },
           { field: 'rooms', rules: ['arrayMinSize'] },
-          { field: 'moveInDate', rules: ['isMoveInDate'] },
+          { field: 'moveIn', rules: ['isEnum'] },
         ]),
-      );
-    });
-
-    it('rejects a move-in date more than a year ahead', async () => {
-      const { token } = await tenant();
-
-      await create(token, { ...listing, moveInDate: daysFromNow(400) }).expect(
-        400,
       );
     });
 
@@ -248,7 +235,7 @@ describe('Listings (e2e)', () => {
       expect(response.body.isOwner).toBe(true);
       expect(response.body.tenant).toMatchObject({
         name: 'Олена',
-        tenant: { livingWith: 'partner', pets: 'cat' },
+        tenant: { livingWith: 'partner', pets: ['cat'] },
       });
       expect(JSON.stringify(response.body)).not.toContain('1996-08-15');
     });

@@ -2,9 +2,8 @@
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { RENT_TERMS, ROOM_OPTIONS, WISHES, type Listing } from '@/api/types'
+import { MOVE_IN_PERIODS, RENT_TERMS, ROOM_OPTIONS, WISHES, type Listing } from '@/api/types'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import BudgetRange from '@/components/ui/BudgetRange.vue'
 import ChipSelect from '@/components/ui/ChipSelect.vue'
@@ -13,13 +12,11 @@ import MultiChipSelect from '@/components/ui/MultiChipSelect.vue'
 import { useApiForm } from '@/composables/useApiForm'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useDictionariesStore } from '@/stores/dictionaries'
-import { toDateOnly } from '@/utils/date'
 import {
   DESCRIPTION_MAX_LENGTH,
   type ListingOutput,
   listingInitialValues,
   listingSchema,
-  MAX_MOVE_IN_DAYS,
 } from '@/validation/listing'
 import { zodSchema } from '@/validation/zod-schema'
 
@@ -46,7 +43,7 @@ const [budgetMin, budgetMinAttrs] = form.defineField('budgetMin', { validateOnMo
 const [budgetMax, budgetMaxAttrs] = form.defineField('budgetMax', { validateOnModelUpdate: false })
 const [currency] = form.defineField('currency')
 const [rooms] = form.defineField('rooms')
-const [moveInDate, moveInAttrs] = form.defineField('moveInDate', { validateOnModelUpdate: false })
+const [moveIn] = form.defineField('moveIn')
 const [rentTerm] = form.defineField('rentTerm')
 const [wishes] = form.defineField('wishes')
 const [description, descriptionAttrs] = form.defineField('description', {
@@ -94,12 +91,12 @@ const roomOptions = computed(() =>
 const termOptions = computed(() =>
   RENT_TERMS.map((value) => ({ value, label: t(`listings.rentTerm.${value}`) })),
 )
+const moveInOptions = computed(() =>
+  MOVE_IN_PERIODS.map((value) => ({ value, label: t(`listings.moveIn.${value}`) })),
+)
 const wishOptions = computed(() =>
   WISHES.map((value) => ({ value, label: t(`listings.wishes.${value}`) })),
 )
-
-const today = toDateOnly(new Date())
-const lastMoveInDate = toDateOnly(new Date(Date.now() + MAX_MOVE_IN_DAYS * 24 * 60 * 60_000))
 
 const onSubmit = form.submit(props.save)
 </script>
@@ -145,23 +142,18 @@ const onSubmit = form.submit(props.save)
         :options="roomOptions"
         :error="fieldMessage(form.errors.value.rooms)"
       />
-      <div class="form__row">
-        <BaseInput
-          v-model="moveInDate"
-          v-bind="moveInAttrs"
-          type="date"
-          :label="t('listings.fields.moveInDate')"
-          :min="today"
-          :max="lastMoveInDate"
-          :error="fieldMessage(form.errors.value.moveInDate)"
-        />
-        <ChipSelect
-          v-model="rentTerm"
-          :label="t('listings.fields.rentTerm')"
-          :options="termOptions"
-          :error="fieldMessage(form.errors.value.rentTerm)"
-        />
-      </div>
+      <ChipSelect
+        v-model="moveIn"
+        :label="t('listings.fields.moveIn')"
+        :options="moveInOptions"
+        :error="fieldMessage(form.errors.value.moveIn)"
+      />
+      <ChipSelect
+        v-model="rentTerm"
+        :label="t('listings.fields.rentTerm')"
+        :options="termOptions"
+        :error="fieldMessage(form.errors.value.rentTerm)"
+      />
     </section>
 
     <section class="form__section">
@@ -211,13 +203,6 @@ const onSubmit = form.submit(props.save)
   font-size: var(--text-lg);
 }
 
-.form__row {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
 .form__actions {
   display: flex;
   flex-wrap: wrap;
@@ -227,10 +212,6 @@ const onSubmit = form.submit(props.save)
 @media (max-width: 560px) {
   .form__section {
     padding: var(--space-4);
-  }
-
-  .form__row {
-    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -1,24 +1,18 @@
 import { z } from 'zod'
 
 import type { ListingPayload } from '@/api/listings'
-import { CURRENCIES, type Listing, RENT_TERMS, ROOM_OPTIONS, WISHES } from '@/api/types'
-import { isRealDate, toDateOnly } from '@/utils/date'
+import {
+  CURRENCIES,
+  type Listing,
+  MOVE_IN_PERIODS,
+  RENT_TERMS,
+  ROOM_OPTIONS,
+  WISHES,
+} from '@/api/types'
 
 export const MAX_BUDGET = 1_000_000
 export const MAX_DISTRICTS = 10
 export const DESCRIPTION_MAX_LENGTH = 1000
-export const MAX_MOVE_IN_DAYS = 365
-
-export function isMoveInDate(value: string, today: Date = new Date()): boolean {
-  if (!isRealDate(value)) {
-    return false
-  }
-
-  const start = toDateOnly(today)
-  const end = toDateOnly(new Date(today.getTime() + MAX_MOVE_IN_DAYS * 24 * 60 * 60_000))
-  return value >= start && value <= end
-}
-
 const toNumber = (value: unknown) => {
   if (typeof value === 'string') {
     const trimmed = value.replace(/\s/g, '')
@@ -47,10 +41,7 @@ export const listingSchema = z
     rooms: z
       .array(z.enum(ROOM_OPTIONS), { message: 'validation.roomsRequired' })
       .min(1, { message: 'validation.roomsRequired' }),
-    moveInDate: z
-      .string({ message: 'validation.required' })
-      .min(1, { message: 'validation.required' })
-      .refine((value) => isMoveInDate(value), { message: 'validation.moveInDate' }),
+    moveIn: z.enum(MOVE_IN_PERIODS, { message: 'validation.choose' }),
     rentTerm: z.enum(RENT_TERMS, { message: 'validation.choose' }),
     wishes: z.array(z.enum(WISHES)),
     description: z
@@ -77,7 +68,7 @@ export function toListingPayload(values: ListingOutput): ListingPayload {
     budgetMax: values.budgetMax,
     currency: values.currency,
     rooms: values.rooms,
-    moveInDate: values.moveInDate,
+    moveIn: values.moveIn,
     rentTerm: values.rentTerm,
     wishes: values.wishes,
     description: values.description ? values.description : undefined,
@@ -93,7 +84,6 @@ export function listingInitialValues(listing?: Listing | null): Partial<ListingV
       budgetMax: '',
       currency: 'UAH',
       rooms: [],
-      moveInDate: '',
       rentTerm: 'year',
       wishes: [],
       description: '',
@@ -107,7 +97,7 @@ export function listingInitialValues(listing?: Listing | null): Partial<ListingV
     budgetMax: String(listing.budgetMax),
     currency: listing.currency,
     rooms: [...listing.rooms],
-    moveInDate: listing.moveInDate,
+    moveIn: listing.moveIn,
     rentTerm: listing.rentTerm,
     wishes: [...listing.wishes],
     description: listing.description ?? '',

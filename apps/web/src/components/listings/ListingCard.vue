@@ -46,8 +46,8 @@ const isOpen = computed(() => ['active', 'paused'].includes(props.listing.status
         <dd>{{ format.rooms(listing) }}</dd>
       </div>
       <div>
-        <dt>{{ t('listings.fields.moveInDate') }}</dt>
-        <dd>{{ format.date(listing.moveInDate) }}</dd>
+        <dt>{{ t('listings.fields.moveIn') }}</dt>
+        <dd>{{ format.moveIn(listing) }}</dd>
       </div>
     </dl>
 
